@@ -72,12 +72,20 @@
     padding: 22px 24px 18px;
   }
 
-  /* ---- Верхний переключатель приложений ---- */
+  /* ---- Верхняя панель: вкладки + переключатель языка ---- */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
   .top-switch {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 16px;
     background: rgba(26, 38, 32, 0.08);
     padding: 4px;
     border-radius: 8px;
@@ -97,6 +105,40 @@
   }
 
   .top-switch button.active {
+    background: var(--cover-bg);
+    color: #fff;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    background: rgba(26, 38, 32, 0.08);
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid rgba(26, 38, 32, 0.12);
+    flex-shrink: 0;
+  }
+
+  .lang-switch button {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .lang-switch button:hover {
+    color: var(--ink);
+  }
+
+  .lang-switch button.active {
     background: var(--cover-bg);
     color: #fff;
   }
@@ -1341,6 +1383,7 @@
     #twoQubitApp canvas { height: 145px; }
     .step-scrubber input[type="range"] { width: 90px; }
     .guide-section { padding: 12px; }
+    .top-switch button { padding: 7px 11px; font-size: 0.82rem; }
   }
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -1349,11 +1392,18 @@
 <div class="notebook">
   <div class="sheet">
 
-    <!-- Верхний переключатель -->
-    <div class="top-switch" role="tablist" aria-label="Раздел тетради">
-      <button type="button" id="btnSpinor" class="active" role="tab" aria-selected="true" aria-controls="spinorApp">Спинор (1 кубит)</button>
-      <button type="button" id="btnTwoQubit" role="tab" aria-selected="false" aria-controls="twoQubitApp">Два кубита</button>
-      <button type="button" id="btnGuide" role="tab" aria-selected="false" aria-controls="guideApp">Справка</button>
+    <!-- Верхняя панель: вкладки и переключатель языка -->
+    <div class="top-bar">
+      <div class="top-switch" role="tablist" aria-label="Раздел тетради" data-i18n-aria-label="nav.tablistAria">
+        <button type="button" id="btnSpinor" class="active" role="tab" aria-selected="true" aria-controls="spinorApp" data-i18n="nav.spinor">Спинор (1 кубит)</button>
+        <button type="button" id="btnTwoQubit" role="tab" aria-selected="false" aria-controls="twoQubitApp" data-i18n="nav.twoQubit">Два кубита</button>
+        <button type="button" id="btnGuide" role="tab" aria-selected="false" aria-controls="guideApp" data-i18n="nav.guide">Справка</button>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Язык интерфейса" data-i18n-aria-label="lang.aria">
+        <button type="button" id="btnLangRu" class="active" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" id="btnLangEn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
 
     <!-- ============================================================
@@ -1362,16 +1412,16 @@
     <div id="spinorApp" role="tabpanel" aria-labelledby="btnSpinor">
       <header>
         <div>
-          <h1>Таблица квантовых поворотов спинора (s = ½)</h1>
-          <div class="subtitle">Композиция вращений SU(2) и топология ремня Дирака</div>
+          <h1 data-i18n="sp.h1">Таблица квантовых поворотов спинора (s = ½)</h1>
+          <div class="subtitle" data-i18n="sp.subtitle">Композиция вращений SU(2) и топология ремня Дирака</div>
         </div>
-        <div class="modes" role="group" aria-label="Режим таблицы">
-          <button type="button" id="btnModeAxis" class="active" aria-pressed="true">Одна ось (0°–720°)</button>
-          <button type="button" id="btnMode3D" aria-pressed="false">3D-оси (X, Y, Z)</button>
+        <div class="modes" role="group" aria-label="Режим таблицы" data-i18n-aria-label="sp.modesAria">
+          <button type="button" id="btnModeAxis" class="active" aria-pressed="true" data-i18n="sp.modeAxis">Одна ось (0°–720°)</button>
+          <button type="button" id="btnMode3D" aria-pressed="false" data-i18n="sp.mode3D">3D-оси (X, Y, Z)</button>
         </div>
       </header>
 
-      <p class="intro-note">
+      <p class="intro-note" data-i18n-html="sp.intro">
         Обычная стрелка возвращается в исходное положение после поворота на 360°. Квантовая частица со спином ½ (например, электрон) — нет: после полного оборота меняется знак её состояния (<strong>−ψ</strong>), и лишь после <strong>720°</strong> (двух оборотов) она возвращается полностью.
       </p>
 
@@ -1386,20 +1436,20 @@
         <div class="viz-panel">
           <div class="canvases">
             <div class="canvas-box">
-              <div class="canvas-title">Ремень Дирака (3D)</div>
-              <canvas id="beltCanvas" width="260" height="190" aria-label="Иллюстрация скручивания ремня Дирака"></canvas>
-              <div class="canvas-hint">Один оборот (360°) запутывает ленту намертво; два (720°) можно развязать, не вращая пряжку.</div>
+              <div class="canvas-title" data-i18n="sp.beltTitle">Ремень Дирака (3D)</div>
+              <canvas id="beltCanvas" width="260" height="190" aria-label="Иллюстрация скручивания ремня Дирака" data-i18n-aria-label="sp.beltAria"></canvas>
+              <div class="canvas-hint" data-i18n="sp.beltHint">Один оборот (360°) запутывает ленту намертво; два (720°) можно развязать, не вращая пряжку.</div>
             </div>
             <div class="canvas-box">
-              <div class="canvas-title">Фаза спинора</div>
-              <canvas id="blochCanvas" width="200" height="190" aria-label="Диаграмма фазы спинора"></canvas>
-              <div class="canvas-hint">Стрелка проходит половину угла ремня: на 360° смотрит вниз (−ψ), на 720° снова вверх (+ψ).</div>
+              <div class="canvas-title" data-i18n="sp.blochTitle">Фаза спинора</div>
+              <canvas id="blochCanvas" width="200" height="190" aria-label="Диаграмма фазы спинора" data-i18n-aria-label="sp.blochAria"></canvas>
+              <div class="canvas-hint" data-i18n="sp.blochHint">Стрелка проходит половину угла ремня: на 360° смотрит вниз (−ψ), на 720° снова вверх (+ψ).</div>
             </div>
           </div>
 
           <div class="slider-box" id="sliderContainer">
             <div class="slider-header">
-              <label for="angleSlider">Суммарный угол поворота θ:</label>
+              <label for="angleSlider" data-i18n="sp.sliderLabel">Суммарный угол поворота θ:</label>
               <span id="angleReadout">0° → +ψ</span>
             </div>
             <input type="range" id="angleSlider" min="0" max="720" step="1" value="0">
@@ -1415,15 +1465,15 @@
         </div>
       </div>
 
-      <div class="next-steps">
+      <div class="next-steps" data-i18n-html="sp.nextSteps">
         <strong>Куда дальше:</strong> разобравшись со знаком и фазой спинора, переходи к вкладке «Два кубита», а затем — к визуальным пазлам <strong>Quantum Odyssey</strong> и конструктору схем <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a>.
       </div>
 
       <footer>
-        <div>
+        <div data-i18n-html="sp.footerL">
           <strong>Справочно:</strong> Планковская длина l<sub>P</sub> ≈ 1,616 × 10<sup>−35</sup> м · Период спинора: 4π (720°)
         </div>
-        <div>
+        <div data-i18n-html="sp.footerR">
           <strong>Масштаб тетради (А5):</strong> 1 : 8,66 × 10<sup>33</sup>
         </div>
       </footer>
@@ -1435,12 +1485,12 @@
     <div id="twoQubitApp" role="tabpanel" aria-labelledby="btnTwoQubit" style="display:none;">
       <header>
         <div>
-          <h1>Тетрадь двух кубитов: Гейты, запутанность и поиск Гровера</h1>
-          <div class="subtitle">Пространство состояний ℂ⁴ · Пошаговая трассировка · Редуцированные сферы Блоха</div>
+          <h1 data-i18n="tq.h1">Тетрадь двух кубитов: Гейты, запутанность и поиск Гровера</h1>
+          <div class="subtitle" data-i18n="tq.subtitle">Пространство состояний ℂ⁴ · Пошаговая трассировка · Редуцированные сферы Блоха</div>
         </div>
       </header>
 
-      <p class="intro-note">
+      <p class="intro-note" data-i18n-html="tq.intro">
         Один кубит хранит комбинацию <strong>|0⟩</strong> и <strong>|1⟩</strong>, два — сразу все <strong>4 пары</strong> (|00⟩, |01⟩, |10⟩, |11⟩). Гейты — это простые шаги, которые перераспределяют веса (<strong>амплитуды</strong>) и знаки (+ / −) между ними.
       </p>
 
@@ -1448,32 +1498,32 @@
       <div class="controls-bar">
         <div class="btn-group">
           <span class="group-label">q₀:</span>
-          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="0" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние">H</button>
-          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="0" title="Паули-X (НЕ): меняет 0 и 1 местами">X</button>
-          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="0" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩">Z</button>
+          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="0" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние" data-i18n-title="tq.tipH">H</button>
+          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="0" title="Паули-X (НЕ): меняет 0 и 1 местами" data-i18n-title="tq.tipX">X</button>
+          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="0" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩" data-i18n-title="tq.tipZ">Z</button>
           <span class="group-label" style="margin-left:6px;">q₁:</span>
-          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="1" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние">H</button>
-          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="1" title="Паули-X (НЕ): меняет 0 и 1 местами">X</button>
-          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="1" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩">Z</button>
+          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="1" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние" data-i18n-title="tq.tipH">H</button>
+          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="1" title="Паули-X (НЕ): меняет 0 и 1 местами" data-i18n-title="tq.tipX">X</button>
+          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="1" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩" data-i18n-title="tq.tipZ">Z</button>
           <span class="group-label" style="margin-left:6px;">2Q:</span>
-          <button type="button" class="gate-btn cnot" data-two-gate="CNOT" title="CNOT (q₀ → q₁): переворачивает q₁, только если q₀ = 1">CNOT</button>
-          <button type="button" class="gate-btn cz" data-two-gate="CZ" title="CZ: меняет знак (+ на −) только у пары |11⟩">CZ</button>
+          <button type="button" class="gate-btn cnot" data-two-gate="CNOT" title="CNOT (q₀ → q₁): переворачивает q₁, только если q₀ = 1" data-i18n-title="tq.tipCNOT">CNOT</button>
+          <button type="button" class="gate-btn cz" data-two-gate="CZ" title="CZ: меняет знак (+ на −) только у пары |11⟩" data-i18n-title="tq.tipCZ">CZ</button>
         </div>
 
         <div class="btn-group">
-          <span class="group-label">Примеры:</span>
-          <button type="button" class="preset-btn" data-preset="Phi+" title="Загрузить состояние Белла |Φ⁺⟩">|Φ⁺⟩</button>
-          <button type="button" class="preset-btn" data-preset="Phi-" title="Загрузить состояние Белла |Φ⁻⟩">|Φ⁻⟩</button>
-          <button type="button" class="preset-btn" data-preset="Psi+" title="Загрузить состояние Белла |Ψ⁺⟩">|Ψ⁺⟩</button>
-          <button type="button" class="preset-btn" data-preset="Psi-" title="Загрузить состояние Белла |Ψ⁻⟩">|Ψ⁻⟩</button>
-          <button type="button" class="preset-btn grover" data-preset="Grover11" title="Пресет Гровера: поиск |11⟩ за 7 тактов">Гровер |11⟩</button>
-          <button type="button" class="clear-btn" id="resetCircuitBtn" title="Сбросить схему в |00⟩">Сброс</button>
+          <span class="group-label" data-i18n="tq.presetsLabel">Примеры:</span>
+          <button type="button" class="preset-btn" data-preset="Phi+" title="Загрузить состояние Белла |Φ⁺⟩" data-i18n-title="tq.tipPhiP">|Φ⁺⟩</button>
+          <button type="button" class="preset-btn" data-preset="Phi-" title="Загрузить состояние Белла |Φ⁻⟩" data-i18n-title="tq.tipPhiM">|Φ⁻⟩</button>
+          <button type="button" class="preset-btn" data-preset="Psi+" title="Загрузить состояние Белла |Ψ⁺⟩" data-i18n-title="tq.tipPsiP">|Ψ⁺⟩</button>
+          <button type="button" class="preset-btn" data-preset="Psi-" title="Загрузить состояние Белла |Ψ⁻⟩" data-i18n-title="tq.tipPsiM">|Ψ⁻⟩</button>
+          <button type="button" class="preset-btn grover" data-preset="Grover11" title="Пресет Гровера: поиск |11⟩ за 7 тактов" data-i18n-title="tq.tipGrover" data-i18n="tq.presetGrover">Гровер |11⟩</button>
+          <button type="button" class="clear-btn" id="resetCircuitBtn" title="Сбросить схему в |00⟩" data-i18n-title="tq.tipReset" data-i18n="tq.reset">Сброс</button>
         </div>
       </div>
 
       <details class="guide-drawer">
-        <summary>Шпаргалка по гейтам и примеру «Гровер |11⟩»</summary>
-        <ul class="guide-list">
+        <summary data-i18n="tq.drawerSummary">Шпаргалка по гейтам и примеру «Гровер |11⟩»</summary>
+        <ul class="guide-list" data-i18n-html="tq.drawerList">
           <li><strong>H</strong> — «монетка»: делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние.</li>
           <li><strong>X</strong> — обычное «НЕ»: меняет 0 и 1 местами.</li>
           <li><strong>Z</strong> — переворачивает знак (+ на −) только у ветки |1⟩, влияя на следующий шаг.</li>
@@ -1488,12 +1538,12 @@
       <!-- Квантовая схема -->
       <div class="circuit-box">
         <div class="circuit-header">
-          <span>Квантовая схема (клик или Enter по гейту удаляет его)</span>
+          <span data-i18n="tq.circuitHeader">Квантовая схема (клик или Enter по гейту удаляет его)</span>
           <div class="step-scrubber">
-            <span>Такт:</span>
-            <button type="button" class="step-nav-btn" id="stepPrevBtn" aria-label="Предыдущий такт">‹</button>
-            <input type="range" id="stepSlider" min="0" max="0" step="1" value="0" aria-label="Выбор такта схемы">
-            <button type="button" class="step-nav-btn" id="stepNextBtn" aria-label="Следующий такт">›</button>
+            <span data-i18n="tq.stepLabel">Такт:</span>
+            <button type="button" class="step-nav-btn" id="stepPrevBtn" aria-label="Предыдущий такт" data-i18n-aria-label="tq.stepPrevAria">‹</button>
+            <input type="range" id="stepSlider" min="0" max="0" step="1" value="0" aria-label="Выбор такта схемы" data-i18n-aria-label="tq.stepSliderAria">
+            <button type="button" class="step-nav-btn" id="stepNextBtn" aria-label="Следующий такт" data-i18n-aria-label="tq.stepNextAria">›</button>
             <span id="stepReadout">0 / 0</span>
           </div>
         </div>
@@ -1505,20 +1555,20 @@
       <div class="bottom-grid">
         <div class="panel">
           <div class="panel-title">
-            <span>Индивидуальные сферы Блоха</span>
+            <span data-i18n="tq.spheresTitle">Индивидуальные сферы Блоха</span>
             <span id="entanglePct">Запутанность: 0%</span>
           </div>
-          <p class="panel-hint">
+          <p class="panel-hint" data-i18n="tq.spheresHint">
             Пока кубиты независимы, стрелки лежат на поверхности шаров. При запутанности (например, на примерах |Φ⁺⟩…|Ψ⁻⟩) они сжимаются в центр: по отдельности исход случаен, но при измерении оба результата согласованы.
           </p>
           <div class="spheres-row">
             <div class="sphere-card">
-              <div class="canvas-title">Кубит q₀</div>
-              <canvas id="bloch0" width="180" height="165" aria-label="Сфера Блоха кубита q0"></canvas>
+              <div class="canvas-title" data-i18n="tq.q0Title">Кубит q₀</div>
+              <canvas id="bloch0" width="180" height="165" aria-label="Сфера Блоха кубита q0" data-i18n-aria-label="tq.q0Aria"></canvas>
             </div>
             <div class="sphere-card">
-              <div class="canvas-title">Кубит q₁</div>
-              <canvas id="bloch1" width="180" height="165" aria-label="Сфера Блоха кубита q1"></canvas>
+              <div class="canvas-title" data-i18n="tq.q1Title">Кубит q₁</div>
+              <canvas id="bloch1" width="180" height="165" aria-label="Сфера Блоха кубита q1" data-i18n-aria-label="tq.q1Aria"></canvas>
             </div>
           </div>
           <div class="entangle-badge" id="entangleInfo">
@@ -1528,19 +1578,19 @@
 
         <div class="panel">
           <div class="panel-title">
-            <span>Вектор состояния |ψ⟩ ∈ ℂ⁴</span>
-            <span>Фаза и вероятность</span>
+            <span data-i18n="tq.vecTitle">Вектор состояния |ψ⟩ ∈ ℂ⁴</span>
+            <span data-i18n="tq.vecSub">Фаза и вероятность</span>
           </div>
-          <p class="panel-hint">
+          <p class="panel-hint" data-i18n-html="tq.vecHint">
             Запись <strong>|01⟩</strong> означает «q₀ = 0, q₁ = 1». Число перед ней — <strong>амплитуда</strong> (со знаком), а её квадрат <strong>|α|²</strong> — реальная вероятность увидеть этот исход при измерении.
           </p>
           <div class="state-formula" id="stateFormula">|ψ⟩ = 1.00 |00⟩</div>
           <table class="basis-table">
             <thead>
               <tr>
-                <th>Базис</th>
-                <th>Амплитуда</th>
-                <th>Вероятность |α|²</th>
+                <th data-i18n="tq.thBasis">Базис</th>
+                <th data-i18n="tq.thAmp">Амплитуда</th>
+                <th data-i18n="tq.thProb">Вероятность |α|²</th>
               </tr>
             </thead>
             <tbody id="basisBody"></tbody>
@@ -1548,15 +1598,15 @@
         </div>
       </div>
 
-      <div class="next-steps">
+      <div class="next-steps" data-i18n-html="tq.nextSteps">
         <strong>Зачем это перед Quirk и Quantum Odyssey:</strong> в <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a> ты будешь собирать такие же схемы из кубиков <strong>H / X / Z / CNOT</strong> и видеть комплексные амплитуды в реальном времени, а в <strong>Quantum Odyssey</strong> — решать те же перераспределения амплитуд и знаков как визуальные пазлы.
       </div>
 
       <footer>
-        <div>
+        <div data-i18n-html="tq.footerL">
           <strong>Памятка:</strong> При максимальной запутанности редуцированная матрица плотности ρ<sub>A</sub> = ½I — вектор сжимается в центр сферы.
         </div>
-        <div>
+        <div data-i18n-html="tq.footerR">
           <strong>Размерность пространства:</strong> 2² = 4 базисных состояния
         </div>
       </footer>
@@ -1568,33 +1618,33 @@
     <div id="guideApp" role="tabpanel" aria-labelledby="btnGuide" style="display:none;">
       <header>
         <div>
-          <h1>Справка: от букв и поля к кубиту и алгоритму Гровера</h1>
-          <div class="subtitle">Симметрия, адресность, «природный блокчейн» и практикум в тетради</div>
+          <h1 data-i18n="g.h1">Справка: от букв и поля к кубиту и алгоритму Гровера</h1>
+          <div class="subtitle" data-i18n="g.subtitle">Симметрия, адресность, «природный блокчейн» и практикум в тетради</div>
         </div>
       </header>
 
-      <p class="intro-note">
+      <p class="intro-note" data-i18n-html="g.intro">
         Перед тем как нажимать кнопки в <strong>Quirk</strong> и решать пазлы в <strong>Quantum Odyssey</strong>, полезно отказаться от бытового образа «твёрдых шариков». Эта справка собирает картину с нуля — и в каждом разделе даёт <strong>интерактивную схему</strong> и прямой переход к соответствующему месту «Тетради».
       </p>
 
-      <nav class="guide-toc" aria-label="Содержание справки">
-        <a href="#g-sec-1">1. Квант = буква</a>
-        <a href="#g-sec-2">2. Земля и развёртки</a>
-        <a href="#g-sec-3">3. Анти-дабл-спендинг</a>
-        <a href="#g-sec-4">4. Запутанность</a>
-        <a href="#g-sec-5">5. LC-контур → кубит</a>
-        <a href="#g-sec-6">6. Сфера Блоха и 720°</a>
-        <a href="#g-sec-7">7. Адрес ↔ Спектр (H)</a>
-        <a href="#g-sec-8">8. Практикум Гровера</a>
+      <nav class="guide-toc" aria-label="Содержание справки" data-i18n-aria-label="g.tocAria">
+        <a href="#g-sec-1" data-i18n="g.toc1">1. Квант = буква</a>
+        <a href="#g-sec-2" data-i18n="g.toc2">2. Земля и развёртки</a>
+        <a href="#g-sec-3" data-i18n="g.toc3">3. Анти-дабл-спендинг</a>
+        <a href="#g-sec-4" data-i18n="g.toc4">4. Запутанность</a>
+        <a href="#g-sec-5" data-i18n="g.toc5">5. LC-контур → кубит</a>
+        <a href="#g-sec-6" data-i18n="g.toc6">6. Сфера Блоха и 720°</a>
+        <a href="#g-sec-7" data-i18n="g.toc7">7. Адрес ↔ Спектр (H)</a>
+        <a href="#g-sec-8" data-i18n="g.toc8">8. Практикум Гровера</a>
       </nav>
 
-      <div class="guide-part-label">Часть 1. Азбука квантового мира: симметрия, адресность и «природный блокчейн»</div>
+      <div class="guide-part-label" data-i18n="g.part1">Часть 1. Азбука квантового мира: симметрия, адресность и «природный блокчейн»</div>
 
       <!-- Раздел 1 -->
       <section class="guide-section" id="g-sec-1">
-        <h2><span class="guide-num">01</span> Неделимый квант: почему мир состоит из «букв»</h2>
+        <h2><span class="guide-num">01</span> <span data-i18n="g.s1.title">Неделимый квант: почему мир состоит из «букв»</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s1.prose">
             <p>
               Квант — это не невидимый шарик, который можно поймать сачком, и не жидкость, «вытекающая» из тел. Вся Вселенная заполнена полями (электромагнитным, электронным и др.), похожими на натянутую струну или гладь воды. Пока поле спокойно — вокруг пустота; стоит толкнуть его энергией — побежит волна.
             </p>
@@ -1606,39 +1656,39 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: кран против трещотки</span>
+              <span data-i18n="g.s1.igTitle">Инфографика: кран против трещотки</span>
               <span id="gQReadoutBadge">2 кванта</span>
             </div>
-            <div class="ig-controls" role="group" aria-label="Режим энергии">
-              <button type="button" class="ig-btn" id="gQModeClassic" aria-pressed="false">Классика (плавно)</button>
-              <button type="button" class="ig-btn active" id="gQModeQuantum" aria-pressed="true">Квант (порциями)</button>
+            <div class="ig-controls" role="group" aria-label="Режим энергии" data-i18n-aria-label="g.s1.modeAria">
+              <button type="button" class="ig-btn" id="gQModeClassic" aria-pressed="false" data-i18n="g.s1.btnClassic">Классика (плавно)</button>
+              <button type="button" class="ig-btn active" id="gQModeQuantum" aria-pressed="true" data-i18n="g.s1.btnQuantum">Квант (порциями)</button>
             </div>
             <label for="gQSlider" style="font-size:0.76rem;font-weight:600;color:var(--ink-muted);display:flex;justify-content:space-between;margin-bottom:4px;">
-              <span>Подача энергии (в единицах hν):</span>
+              <span data-i18n="g.s1.sliderLabel">Подача энергии (в единицах hν):</span>
               <span id="gQVal">2.0</span>
             </label>
             <input type="range" id="gQSlider" min="0" max="4" step="0.1" value="2">
-            <svg id="gQSvg" class="ig-svg" viewBox="0 0 320 112" aria-label="Сравнение плавной и квантованной подачи энергии"></svg>
+            <svg id="gQSvg" class="ig-svg" viewBox="0 0 320 112" aria-label="Сравнение плавной и квантованной подачи энергии" data-i18n-aria-label="g.s1.svgAria"></svg>
             <div class="ig-readout" id="gQNote"></div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            В обычной аналоговой волне состояние меняется непрерывно. В «Тетради» один кубит измеряется строго в двух дискретных уровнях — <strong>|0⟩</strong> или <strong>|1⟩</strong>, без «полубита», а повороты в таблице спинора строятся на точных ступенях фазы.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s1.compare">В обычной аналоговой волне состояние меняется непрерывно. В «Тетради» один кубит измеряется строго в двух дискретных уровнях — <strong>|0⟩</strong> или <strong>|1⟩</strong>, без «полубита», а повороты в таблице спинора строятся на точных ступенях фазы.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="spinor-0">К таблице «Спинор»</button>
+            <button type="button" class="btn-jump secondary" data-jump="spinor-0" data-i18n="g.s1.jump">К таблице «Спинор»</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 2 -->
       <section class="guide-section" id="g-sec-2">
-        <h2><span class="guide-num">02</span> «Земля», две развёртки и рождение адресности</h2>
+        <h2><span class="guide-num">02</span> <span data-i18n="g.s2.title">«Земля», две развёртки и рождение адресности</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s2.prose">
             <p>
               Пока буква «А» просто существует сама по себе, у неё нет ни адреса, ни движения. Чтобы сигнал родился и полетел, нужна опорная <strong>«земля»</strong> — как в радиотехнике, где штырь антенны без противовеса не излучает, потому что зарядам некуда стекать:
             </p>
@@ -1656,40 +1706,40 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: рождение направленной волны</span>
+              <span data-i18n="g.s2.igTitle">Инфографика: рождение направленной волны</span>
               <span id="gWaveModeBadge">Есть опора</span>
             </div>
             <div class="ig-controls">
-              <button type="button" class="ig-btn" id="gGroundOff" aria-pressed="false">Без «земли»</button>
-              <button type="button" class="ig-btn active" id="gGroundOn" aria-pressed="true">С опорой (E ⊥ B → k)</button>
+              <button type="button" class="ig-btn" id="gGroundOff" aria-pressed="false" data-i18n="g.s2.btnOff">Без «земли»</button>
+              <button type="button" class="ig-btn active" id="gGroundOn" aria-pressed="true" data-i18n="g.s2.btnOn">С опорой (E ⊥ B → k)</button>
               <button type="button" class="ig-btn" id="gWavePlay">Пуск</button>
             </div>
             <label for="gWaveSlider" style="font-size:0.76rem;font-weight:600;color:var(--ink-muted);display:flex;justify-content:space-between;margin-bottom:4px;">
-              <span>Фаза колебания (время t):</span>
+              <span data-i18n="g.s2.sliderLabel">Фаза колебания (время t):</span>
               <span id="gWaveDeg">0°</span>
             </label>
             <input type="range" id="gWaveSlider" min="0" max="360" step="2" value="0">
-            <svg id="gWaveSvg" class="ig-svg" viewBox="0 0 320 148" aria-label="Перпендикулярные поля E и B и направление распространения волны"></svg>
+            <svg id="gWaveSvg" class="ig-svg" viewBox="0 0 320 148" aria-label="Перпендикулярные поля E и B и направление распространения волны" data-i18n-aria-label="g.s2.svgAria"></svg>
             <div class="ig-readout" id="gWaveNote"></div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            В «Двух кубитах» роль радиотехнической «земли» играет начальный провод <strong>|0⟩</strong> (оба кубита прижаты к минимуму энергии <strong>|00⟩</strong>). Любой алгоритм стартует с этого опорного уровня, а затем переходит в симметрию.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s2.compare">В «Двух кубитах» роль радиотехнической «земли» играет начальный провод <strong>|0⟩</strong> (оба кубита прижаты к минимуму энергии <strong>|00⟩</strong>). Любой алгоритм стартует с этого опорного уровня, а затем переходит в симметрию.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="grover-0">Показать «землю» |00⟩</button>
+            <button type="button" class="btn-jump secondary" data-jump="grover-0" data-i18n="g.s2.jump">Показать «землю» |00⟩</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 3 -->
       <section class="guide-section" id="g-sec-3">
-        <h2><span class="guide-num">03</span> Симметрия в полёте и «анти-дабл-спендинг»</h2>
+        <h2><span class="guide-num">03</span> <span data-i18n="g.s3.title">Симметрия в полёте и «анти-дабл-спендинг»</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s3.prose">
             <p>
               Пока фотон или электрон летит от источника к приёмнику, он живёт по законам чистой симметрии:
             </p>
@@ -1702,35 +1752,35 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: матрица детектора 6×6</span>
+              <span data-i18n="g.s3.igTitle">Инфографика: матрица детектора 6×6</span>
               <span id="gDetBadge">Готов к запуску</span>
             </div>
             <div class="ig-controls">
-              <button type="button" class="ig-btn active" id="gDetFire1">Пустить 1 фотон</button>
-              <button type="button" class="ig-btn" id="gDetFire10">Серия +10</button>
-              <button type="button" class="ig-btn accent" id="gDetReset">Сброс</button>
+              <button type="button" class="ig-btn active" id="gDetFire1" data-i18n="g.s3.fire1">Пустить 1 фотон</button>
+              <button type="button" class="ig-btn" id="gDetFire10" data-i18n="g.s3.fire10">Серия +10</button>
+              <button type="button" class="ig-btn accent" id="gDetReset" data-i18n="g.s3.reset">Сброс</button>
             </div>
-            <div class="det-grid" id="gDetGrid" aria-label="Матрица из 36 пикселей детектора"></div>
+            <div class="det-grid" id="gDetGrid" aria-label="Матрица из 36 пикселей детектора" data-i18n-aria-label="g.s3.gridAria"></div>
             <div class="ig-readout" id="gDetStats">Испущено: 0 · Поймано: 0 · Двойных срабатываний: 0</div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            Посмотри на столбец <strong>«Вероятность |α|²»</strong> во вкладке «Два кубита»: как бы ни была размазана волна между |00⟩, |01⟩, |10⟩ и |11⟩ (например, 25% + 25% + 25% + 25%), сумма всегда строго <strong>100%</strong>. При замере выпадет ровно один из адресов.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s3.compare">Посмотри на столбец <strong>«Вероятность |α|²»</strong> во вкладке «Два кубита»: как бы ни была размазана волна между |00⟩, |01⟩, |10⟩ и |11⟩ (например, 25% + 25% + 25% + 25%), сумма всегда строго <strong>100%</strong>. При замере выпадет ровно один из адресов.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="grover-1">Показать 4×25%</button>
+            <button type="button" class="btn-jump secondary" data-jump="grover-1" data-i18n="g.s3.jump">Показать 4×25%</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 4 -->
       <section class="guide-section" id="g-sec-4">
-        <h2><span class="guide-num">04</span> Запутанность без мистики: общий счёт в банке</h2>
+        <h2><span class="guide-num">04</span> <span data-i18n="g.s4.title">Запутанность без мистики: общий счёт в банке</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s4.prose">
             <p>
               Когда две частицы рождаются в одном событии, между ними нет невидимого провода и «телепатии». Это иллюзия, вызванная привычкой считать их двумя независимыми шариками.
             </p>
@@ -1743,19 +1793,19 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: Алиса и Боб</span>
+              <span data-i18n="g.s4.igTitle">Инфографика: Алиса и Боб</span>
               <span id="gEntModeBadge">|Ψ⁻⟩ противоположны</span>
             </div>
             <div class="ig-controls">
-              <button type="button" class="ig-btn active" id="gEntPsi" aria-pressed="true">|Ψ⁻⟩ (антикорреляция)</button>
-              <button type="button" class="ig-btn" id="gEntPhi" aria-pressed="false">|Φ⁺⟩ (совпадение)</button>
-              <button type="button" class="ig-btn accent" id="gEntMeasure">Измерить пару</button>
-              <button type="button" class="ig-btn" id="gEntReset">Очистить</button>
+              <button type="button" class="ig-btn active" id="gEntPsi" aria-pressed="true" data-i18n="g.s4.btnPsi">|Ψ⁻⟩ (антикорреляция)</button>
+              <button type="button" class="ig-btn" id="gEntPhi" aria-pressed="false" data-i18n="g.s4.btnPhi">|Φ⁺⟩ (совпадение)</button>
+              <button type="button" class="ig-btn accent" id="gEntMeasure" data-i18n="g.s4.measure">Измерить пару</button>
+              <button type="button" class="ig-btn" id="gEntReset" data-i18n="g.s4.clear">Очистить</button>
             </div>
-            <svg id="gEntSvg" class="ig-svg" viewBox="0 0 320 96" aria-label="Схема общего источника и двух удалённых детекторов Алисы и Боба"></svg>
+            <svg id="gEntSvg" class="ig-svg" viewBox="0 0 320 96" aria-label="Схема общего источника и двух удалённых детекторов Алисы и Боба" data-i18n-aria-label="g.s4.svgAria"></svg>
             <div class="ent-log">
               <table>
-                <thead><tr><th>№</th><th>Алиса</th><th>Боб</th><th>Баланс пары</th></tr></thead>
+                <thead><tr><th>№</th><th data-i18n="g.s4.thA">Алиса</th><th data-i18n="g.s4.thB">Боб</th><th data-i18n="g.s4.thBal">Баланс пары</th></tr></thead>
                 <tbody id="gEntLog"></tbody>
               </table>
             </div>
@@ -1765,23 +1815,23 @@
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            В примерах <strong>|Φ⁺⟩</strong> и <strong>|Ψ⁻⟩</strong> запутанность равна <strong>100%</strong>, а обе стрелки на сферах Блоха сжимаются в центр: по отдельности состояние каждого кубита полностью неопределённо, вся информация ушла в их связь.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s4.compare">В примерах <strong>|Φ⁺⟩</strong> и <strong>|Ψ⁻⟩</strong> запутанность равна <strong>100%</strong>, а обе стрелки на сферах Блоха сжимаются в центр: по отдельности состояние каждого кубита полностью неопределённо, вся информация ушла в их связь.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump" data-jump="preset-Phi+">Открыть |Φ⁺⟩</button>
-            <button type="button" class="btn-jump secondary" data-jump="preset-Psi-">Открыть |Ψ⁻⟩</button>
+            <button type="button" class="btn-jump" data-jump="preset-Phi+" data-i18n="g.s4.jumpPhi">Открыть |Φ⁺⟩</button>
+            <button type="button" class="btn-jump secondary" data-jump="preset-Psi-" data-i18n="g.s4.jumpPsi">Открыть |Ψ⁻⟩</button>
           </div>
         </div>
       </section>
 
-      <div class="guide-part-label">Часть 2. От физики поля к сверхпроводящему кубиту и тетради</div>
+      <div class="guide-part-label" data-i18n="g.part2">Часть 2. От физики поля к сверхпроводящему кубиту и тетради</div>
 
       <!-- Раздел 5 -->
       <section class="guide-section" id="g-sec-5">
-        <h2><span class="guide-num">05</span> Как из колебательного LC-контура делают кубит</h2>
+        <h2><span class="guide-num">05</span> <span data-i18n="g.s5.title">Как из колебательного LC-контура делают кубит</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s5.prose">
             <p>
               В реальном сверхпроводящем процессоре кубит — это микроскопический <strong>LC-контур</strong> (конденсатор + нелинейная катушка — переход Джозефсона), охлаждённый почти до абсолютного нуля (<strong>−273,14 °C</strong>), чтобы убрать тепловой шум.
             </p>
@@ -1794,36 +1844,36 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: LC-контур и уровни энергии</span>
+              <span data-i18n="g.s5.igTitle">Инфографика: LC-контур и уровни энергии</span>
               <span id="gLcBadge">Покой |0⟩</span>
             </div>
             <div class="ig-controls">
-              <button type="button" class="ig-btn active" data-lc="reset">Сброс |0⟩</button>
-              <button type="button" class="ig-btn" data-lc="X">Импульс X (π)</button>
-              <button type="button" class="ig-btn" data-lc="H">Импульс H (π/2)</button>
-              <button type="button" class="ig-btn" data-lc="Z">Импульс Z (фаза)</button>
+              <button type="button" class="ig-btn active" data-lc="reset" data-i18n="g.s5.btnReset">Сброс |0⟩</button>
+              <button type="button" class="ig-btn" data-lc="X" data-i18n="g.s5.btnX">Импульс X (π)</button>
+              <button type="button" class="ig-btn" data-lc="H" data-i18n="g.s5.btnH">Импульс H (π/2)</button>
+              <button type="button" class="ig-btn" data-lc="Z" data-i18n="g.s5.btnZ">Импульс Z (фаза)</button>
             </div>
-            <svg id="gLcSvg" class="ig-svg" viewBox="0 0 320 144" aria-label="Сверхпроводящий LC-контур с переходом Джозефсона и энергетическими уровнями"></svg>
+            <svg id="gLcSvg" class="ig-svg" viewBox="0 0 320 144" aria-label="Сверхпроводящий LC-контур с переходом Джозефсона и энергетическими уровнями" data-i18n-aria-label="g.s5.svgAria"></svg>
             <div class="ig-readout" id="gLcReadout"></div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            Кнопки <strong>H</strong>, <strong>X</strong> и <strong>Z</strong> на верхней панели вкладки «Два кубита» моделируют именно такие СВЧ-импульсы на линии <strong>q₀</strong> или <strong>q₁</strong>. А двухкубитные <strong>CNOT</strong> и <strong>CZ</strong> — импульсы связи между соседними контурами.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s5.compare">Кнопки <strong>H</strong>, <strong>X</strong> и <strong>Z</strong> на верхней панели вкладки «Два кубита» моделируют именно такие СВЧ-импульсы на линии <strong>q₀</strong> или <strong>q₁</strong>. А двухкубитные <strong>CNOT</strong> и <strong>CZ</strong> — импульсы связи между соседними контурами.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="twoqubit">Открыть «Два кубита»</button>
+            <button type="button" class="btn-jump secondary" data-jump="twoqubit" data-i18n="g.s5.jump">Открыть «Два кубита»</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 6 -->
       <section class="guide-section" id="g-sec-6">
-        <h2><span class="guide-num">06</span> Сфера Блоха относительна и почему нужно 720°</h2>
+        <h2><span class="guide-num">06</span> <span data-i18n="g.s6.title">Сфера Блоха относительна и почему нужно 720°</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s6.prose">
             <p>
               У изолированного кубита нет абсолютного «Севера» и «Юга». Полюса <strong>|0⟩</strong> и <strong>|1⟩</strong> задаёт измерительный прибор наблюдателя и фаза опорного генератора.
             </p>
@@ -1836,41 +1886,41 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: широта энергии и фаза спинора</span>
+              <span data-i18n="g.s6.igTitle">Инфографика: широта энергии и фаза спинора</span>
               <span id="gBlBadge">+ψ</span>
             </div>
             <label for="gBlTheta" style="font-size:0.75rem;font-weight:600;color:var(--ink-muted);display:flex;justify-content:space-between;">
-              <span>Широта θ (баланс |0⟩ ↔ |1⟩):</span>
+              <span data-i18n="g.s6.thetaLabel">Широта θ (баланс |0⟩ ↔ |1⟩):</span>
               <span id="gBlThetaVal">90°</span>
             </label>
             <input type="range" id="gBlTheta" min="0" max="180" step="1" value="90">
             <label for="gBlPhi" style="font-size:0.75rem;font-weight:600;color:var(--ink-muted);display:flex;justify-content:space-between;margin-top:4px;">
-              <span>Поворот / фаза φ (0°–720°):</span>
+              <span data-i18n="g.s6.phiLabel">Поворот / фаза φ (0°–720°):</span>
               <span id="gBlPhiVal">0°</span>
             </label>
             <input type="range" id="gBlPhi" min="0" max="720" step="5" value="0">
-            <svg id="gBlSvg" class="ig-svg" viewBox="0 0 320 132" aria-label="Сфера Блоха и фазовый сдвиг волны спинора"></svg>
+            <svg id="gBlSvg" class="ig-svg" viewBox="0 0 320 132" aria-label="Сфера Блоха и фазовый сдвиг волны спинора" data-i18n-aria-label="g.s6.svgAria"></svg>
             <div class="ig-readout" id="gBlReadout"></div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            Вкладка «Спинор (1 кубит)» показывает именно эффект <strong>720°</strong> вживую: на <strong>360°</strong> ремень закручен и знак сменился на <strong>−ψ</strong>, а на <strong>720°</strong> включается анимация распутывания.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s6.compare">Вкладка «Спинор (1 кубит)» показывает именно эффект <strong>720°</strong> вживую: на <strong>360°</strong> ремень закручен и знак сменился на <strong>−ψ</strong>, а на <strong>720°</strong> включается анимация распутывания.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="spinor-360">Спинор → 360°</button>
-            <button type="button" class="btn-jump" data-jump="spinor-720">Спинор → 720°</button>
+            <button type="button" class="btn-jump secondary" data-jump="spinor-360" data-i18n="g.s6.jump360">Спинор → 360°</button>
+            <button type="button" class="btn-jump" data-jump="spinor-720" data-i18n="g.s6.jump720">Спинор → 720°</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 7 -->
       <section class="guide-section" id="g-sec-7">
-        <h2><span class="guide-num">07</span> Смена базиса: «Адрес ↔ Спектр» (H → Z → H)</h2>
+        <h2><span class="guide-num">07</span> <span data-i18n="g.s7.title">Смена базиса: «Адрес ↔ Спектр» (H → Z → H)</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s7.prose">
             <p>
               Чтобы понять любой квантовый алгоритм, достаточно увидеть в гейте Адамара (<strong>H</strong>) квантовый аналог преобразования Фурье (как переход звука из временного сигнала в спектр в MP3):
             </p>
@@ -1883,40 +1933,40 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: опыт с интерференцией H → (Z) → H</span>
+              <span data-i18n="g.s7.igTitle">Инфографика: опыт с интерференцией H → (Z) → H</span>
               <span id="gIfBadge">Z включён</span>
             </div>
             <div class="ig-controls">
-              <button type="button" class="ig-btn active" id="gIfZOn" aria-pressed="true">Z включён</button>
-              <button type="button" class="ig-btn" id="gIfZOff" aria-pressed="false">Z выключен</button>
+              <button type="button" class="ig-btn active" id="gIfZOn" aria-pressed="true" data-i18n="g.s7.btnOn">Z включён</button>
+              <button type="button" class="ig-btn" id="gIfZOff" aria-pressed="false" data-i18n="g.s7.btnOff">Z выключен</button>
             </div>
-            <div class="ig-controls" role="group" aria-label="Шаги интерференции">
+            <div class="ig-controls" role="group" aria-label="Шаги интерференции" data-i18n-aria-label="g.s7.stepsAria">
               <button type="button" class="ig-btn active" data-if-step="0">0: |0⟩</button>
               <button type="button" class="ig-btn" data-if-step="1">1: H</button>
               <button type="button" class="ig-btn" data-if-step="2">2: Z</button>
               <button type="button" class="ig-btn" data-if-step="3">3: H</button>
             </div>
-            <svg id="gIfSvg" class="ig-svg" viewBox="0 0 320 126" aria-label="Сложение и гашение амплитуд в цепочке H-Z-H"></svg>
+            <svg id="gIfSvg" class="ig-svg" viewBox="0 0 320 126" aria-label="Сложение и гашение амплитуд в цепочке H-Z-H" data-i18n-aria-label="g.s7.svgAria"></svg>
             <div class="ig-readout" id="gIfReadout"></div>
           </div>
         </div>
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            Проверь сам в «Двух кубитах»: нажми <strong>Сброс</strong>, затем на линии <strong>q₀</strong> добавь <strong>H → Z → H</strong> — получишь 100% на <strong>|10⟩</strong>, ровно как от одного гейта <strong>X</strong>. Это ключевой приём алгоритмов Дойча и Гровера.
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s7.compare">Проверь сам в «Двух кубитах»: нажми <strong>Сброс</strong>, затем на линии <strong>q₀</strong> добавь <strong>H → Z → H</strong> — получишь 100% на <strong>|10⟩</strong>, ровно как от одного гейта <strong>X</strong>. Это ключевой приём алгоритмов Дойча и Гровера.</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump secondary" data-jump="preset-HZH">Загрузить H → Z → H</button>
+            <button type="button" class="btn-jump secondary" data-jump="preset-HZH" data-i18n="g.s7.jump">Загрузить H → Z → H</button>
           </div>
         </div>
       </section>
 
       <!-- Раздел 8 -->
       <section class="guide-section" id="g-sec-8">
-        <h2><span class="guide-num">08</span> Формула любого алгоритма и практикум «Гровер |11⟩»</h2>
+        <h2><span class="guide-num">08</span> <span data-i18n="g.s8.title">Формула любого алгоритма и практикум «Гровер |11⟩»</span></h2>
         <div class="guide-grid">
-          <div class="guide-prose">
+          <div class="guide-prose" data-i18n-html="g.s8.prose">
             <p>
               Теперь работа квантового компьютера укладывается в три такта:
             </p>
@@ -1932,13 +1982,13 @@
 
           <div class="infographic">
             <div class="ig-title">
-              <span>Инфографика: амплитуды Гровера (такт 0–7)</span>
+              <span data-i18n="g.s8.igTitle">Инфографика: амплитуды Гровера (такт 0–7)</span>
               <span id="gGrStepBadge">Такт 2 / 7</span>
             </div>
             <div class="ig-controls" style="align-items:center;">
-              <button type="button" class="step-nav-btn" id="gGrPrev" aria-label="Предыдущий такт Гровера">‹</button>
-              <input type="range" id="gGrSlider" min="0" max="7" step="1" value="2" style="flex:1;min-width:90px;" aria-label="Выбор такта алгоритма Гровера">
-              <button type="button" class="step-nav-btn" id="gGrNext" aria-label="Следующий такт Гровера">›</button>
+              <button type="button" class="step-nav-btn" id="gGrPrev" aria-label="Предыдущий такт Гровера" data-i18n-aria-label="g.s8.prevAria">‹</button>
+              <input type="range" id="gGrSlider" min="0" max="7" step="1" value="2" style="flex:1;min-width:90px;" aria-label="Выбор такта алгоритма Гровера" data-i18n-aria-label="g.s8.sliderAria">
+              <button type="button" class="step-nav-btn" id="gGrNext" aria-label="Следующий такт Гровера" data-i18n-aria-label="g.s8.nextAria">›</button>
             </div>
             <div class="grover-bars" id="gGrBars">
               <div class="grover-zero"></div>
@@ -1960,20 +2010,20 @@
 
         <div class="guide-compare">
           <div class="guide-compare-text">
-            <div class="guide-compare-title">Сопоставление с тетрадью</div>
-            Открой тот же такт на реальной схеме во вкладке «Два кубита» — сравни столбики выше с таблицей амплитуд, проводами и сферами Блоха (обрати внимание: на тактах 2–4 запутанность подскакивает до <strong>100%</strong>, а к такту 7 снова падает в <strong>0%</strong>!).
+            <div class="guide-compare-title" data-i18n="g.compareTitle">Сопоставление с тетрадью</div>
+            <span data-i18n-html="g.s8.compare">Открой тот же такт на реальной схеме во вкладке «Два кубита» — сравни столбики выше с таблицей амплитуд, проводами и сферами Блоха (обрати внимание: на тактах 2–4 запутанность подскакивает до <strong>100%</strong>, а к такту 7 снова падает в <strong>0%</strong>!).</span>
           </div>
           <div class="guide-jump-group">
-            <button type="button" class="btn-jump" id="gGrJumpBtn">Открыть этот такт в тетради</button>
+            <button type="button" class="btn-jump" id="gGrJumpBtn" data-i18n="g.s8.jump">Открыть этот такт в тетради</button>
           </div>
         </div>
 
         <div class="bridge-grid">
-          <div class="bridge-card">
+          <div class="bridge-card" data-i18n-html="g.bridgeQuirk">
             <strong>Дальше в Quirk</strong>
             В <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">algassert.com/quirk</a> ты увидишь те же амплитуды в виде живых кружков со стрелками фазы и сможешь менять оракул (например, кликнув по точке управления •), чтобы искать любой другой адрес из 4, 8 или 16 вариантов.
           </div>
-          <div class="bridge-card">
+          <div class="bridge-card" data-i18n-html="g.bridgeOdyssey">
             <strong>Дальше в Quantum Odyssey</strong>
             Та же перекачка амплитуд и переворот фаз превратятся в визуальные головоломки: твоя задача — расставить повороты и связки так, чтобы неверные пути погасили друг друга в ноль, а вся энергия собралась в целевом выходе.
           </div>
@@ -1981,10 +2031,10 @@
       </section>
 
       <footer>
-        <div>
+        <div data-i18n-html="g.footerL">
           <strong>Совет:</strong> читай разделы по порядку и сразу проверяй их кнопками «Открыть…» в интерактивной тетради.
         </div>
-        <div>
+        <div data-i18n-html="g.footerR">
           <strong>8 разделов · 8 интерактивных моделей</strong>
         </div>
       </footer>
@@ -1992,6 +2042,302 @@
 
   </div>
 </div>
+
+<!-- ============================================================
+     СИСТЕМА ЛОКАЛИЗАЦИИ RU / EN
+============================================================ -->
+<script>
+(() => {
+  const EN_TEXT = {
+    'doc.title': 'Quantum Notebook: Spinor & Two Qubits',
+    'nav.tablistAria': 'Notebook sections',
+    'nav.spinor': 'Spinor (1 qubit)',
+    'nav.twoQubit': 'Two qubits',
+    'nav.guide': 'Guide',
+    'lang.aria': 'Interface language',
+
+    'sp.h1': 'Spinor Quantum Rotation Table (s = ½)',
+    'sp.subtitle': 'SU(2) rotation composition and Dirac belt topology',
+    'sp.modesAria': 'Table mode',
+    'sp.modeAxis': 'Single axis (0°–720°)',
+    'sp.mode3D': '3D axes (X, Y, Z)',
+    'sp.beltTitle': 'Dirac Belt (3D)',
+    'sp.beltAria': 'Dirac belt twist illustration',
+    'sp.beltHint': 'One full turn (360°) locks the ribbon into a twist; two turns (720°) can be untangled without turning the buckle.',
+    'sp.blochTitle': 'Spinor Phase',
+    'sp.blochAria': 'Spinor phase diagram',
+    'sp.blochHint': 'The arrow sweeps half the belt angle: at 360° it points down (−ψ), and at 720° it returns up (+ψ).',
+    'sp.sliderLabel': 'Total rotation angle θ:',
+
+    'tq.h1': 'Two-Qubit Notebook: Gates, Entanglement & Grover Search',
+    'tq.subtitle': 'State space ℂ⁴ · Step-by-step trace · Reduced Bloch spheres',
+    'tq.presetsLabel': 'Presets:',
+    'tq.presetGrover': 'Grover |11⟩',
+    'tq.reset': 'Reset',
+    'tq.drawerSummary': 'Cheat sheet: gates & the “Grover |11⟩” preset',
+    'tq.circuitHeader': 'Quantum circuit (click or press Enter on a gate to remove it)',
+    'tq.stepLabel': 'Step:',
+    'tq.stepPrevAria': 'Previous step',
+    'tq.stepSliderAria': 'Select circuit step',
+    'tq.stepNextAria': 'Next step',
+    'tq.spheresTitle': 'Individual Bloch Spheres',
+    'tq.spheresHint': 'While qubits are independent, the arrows sit on the sphere surface. When entangled (e.g., |Φ⁺⟩…|Ψ⁻⟩), they shrink toward the center: each outcome looks random alone, yet both match when measured.',
+    'tq.q0Title': 'Qubit q₀',
+    'tq.q0Aria': 'Bloch sphere of qubit q0',
+    'tq.q1Title': 'Qubit q₁',
+    'tq.q1Aria': 'Bloch sphere of qubit q1',
+    'tq.vecTitle': 'State Vector |ψ⟩ ∈ ℂ⁴',
+    'tq.vecSub': 'Phase & probability',
+    'tq.thBasis': 'Basis',
+    'tq.thAmp': 'Amplitude',
+    'tq.thProb': 'Probability |α|²',
+
+    'g.h1': 'Guide: from letters and fields to qubits and Grover’s algorithm',
+    'g.subtitle': 'Symmetry, addressing, “nature’s blockchain” & notebook lab',
+    'g.tocAria': 'Guide table of contents',
+    'g.toc1': '1. Quantum = letter',
+    'g.toc2': '2. Ground & sweeps',
+    'g.toc3': '3. Anti-double-spend',
+    'g.toc4': '4. Entanglement',
+    'g.toc5': '5. LC circuit → qubit',
+    'g.toc6': '6. Bloch sphere & 720°',
+    'g.toc7': '7. Address ↔ Spectrum (H)',
+    'g.toc8': '8. Grover lab',
+    'g.part1': 'Part 1. ABCs of the quantum world: symmetry, addressing & “nature’s blockchain”',
+    'g.part2': 'Part 2. From field physics to a superconducting qubit and the notebook',
+    'g.compareTitle': 'Compare with the notebook',
+
+    'g.s1.title': 'The indivisible quantum: why nature is built from “letters”',
+    'g.s1.igTitle': 'Infographic: faucet vs. ratchet',
+    'g.s1.modeAria': 'Energy mode',
+    'g.s1.btnClassic': 'Classical (smooth)',
+    'g.s1.btnQuantum': 'Quantum (steps)',
+    'g.s1.sliderLabel': 'Energy input (in units of hν):',
+    'g.s1.svgAria': 'Comparison of smooth and quantized energy delivery',
+    'g.s1.jump': 'Go to Spinor table',
+
+    'g.s2.title': '“Ground,” two sweeps, and the birth of direction',
+    'g.s2.igTitle': 'Infographic: birth of a directed wave',
+    'g.s2.btnOff': 'No “ground”',
+    'g.s2.btnOn': 'With reference (E ⊥ B → k)',
+    'g.s2.sliderLabel': 'Oscillation phase (time t):',
+    'g.s2.svgAria': 'Perpendicular E and B fields and wave propagation direction',
+    'g.s2.jump': 'Show “ground” |00⟩',
+
+    'g.s3.title': 'Symmetry in flight & “anti-double-spending”',
+    'g.s3.igTitle': 'Infographic: 6×6 detector array',
+    'g.s3.fire1': 'Fire 1 photon',
+    'g.s3.fire10': 'Burst +10',
+    'g.s3.reset': 'Reset',
+    'g.s3.gridAria': '36-pixel detector matrix',
+    'g.s3.jump': 'Show 4×25%',
+
+    'g.s4.title': 'Entanglement without mystery: a shared bank account',
+    'g.s4.igTitle': 'Infographic: Alice & Bob',
+    'g.s4.btnPsi': '|Ψ⁻⟩ (anti-correlated)',
+    'g.s4.btnPhi': '|Φ⁺⟩ (identical)',
+    'g.s4.measure': 'Measure pair',
+    'g.s4.clear': 'Clear',
+    'g.s4.svgAria': 'Diagram of a shared source and two distant detectors for Alice and Bob',
+    'g.s4.thA': 'Alice',
+    'g.s4.thB': 'Bob',
+    'g.s4.thBal': 'Pair balance',
+    'g.s4.jumpPhi': 'Open |Φ⁺⟩',
+    'g.s4.jumpPsi': 'Open |Ψ⁻⟩',
+
+    'g.s5.title': 'How an LC oscillator becomes a qubit',
+    'g.s5.igTitle': 'Infographic: LC circuit & energy levels',
+    'g.s5.btnReset': 'Reset |0⟩',
+    'g.s5.btnX': 'X pulse (π)',
+    'g.s5.btnH': 'H pulse (π/2)',
+    'g.s5.btnZ': 'Z pulse (phase)',
+    'g.s5.svgAria': 'Superconducting LC circuit with Josephson junction and energy levels',
+    'g.s5.jump': 'Open Two Qubits',
+
+    'g.s6.title': 'The Bloch sphere is relative — and why 720° is required',
+    'g.s6.igTitle': 'Infographic: energy latitude & spinor phase',
+    'g.s6.thetaLabel': 'Latitude θ (|0⟩ ↔ |1⟩ balance):',
+    'g.s6.phiLabel': 'Rotation / phase φ (0°–720°):',
+    'g.s6.svgAria': 'Bloch sphere and spinor wave phase shift',
+    'g.s6.jump360': 'Spinor → 360°',
+    'g.s6.jump720': 'Spinor → 720°',
+
+    'g.s7.title': 'Changing basis: “Address ↔ Spectrum” (H → Z → H)',
+    'g.s7.igTitle': 'Infographic: H → (Z) → H interference experiment',
+    'g.s7.btnOn': 'Z on',
+    'g.s7.btnOff': 'Z off',
+    'g.s7.stepsAria': 'Interference steps',
+    'g.s7.svgAria': 'Amplitude addition and cancellation across H-Z-H',
+    'g.s7.jump': 'Load H → Z → H',
+
+    'g.s8.title': 'Formula of any algorithm & the “Grover |11⟩” lab',
+    'g.s8.igTitle': 'Infographic: Grover amplitudes (steps 0–7)',
+    'g.s8.prevAria': 'Previous Grover step',
+    'g.s8.sliderAria': 'Select Grover algorithm step',
+    'g.s8.nextAria': 'Next Grover step',
+    'g.s8.jump': 'Open this step in notebook',
+
+    'tq.tipH': 'Hadamard (H): splits 0 and 1 evenly (50/50); applying H again returns the original state',
+    'tq.tipX': 'Pauli-X (NOT): swaps 0 and 1',
+    'tq.tipZ': 'Pauli-Z: flips the sign (+ to −) on the |1⟩ branch only',
+    'tq.tipCNOT': 'CNOT (q₀ → q₁): flips q₁ only when q₀ = 1',
+    'tq.tipCZ': 'CZ: flips the sign (+ to −) on the |11⟩ pair only',
+    'tq.tipPhiP': 'Load Bell state |Φ⁺⟩',
+    'tq.tipPhiM': 'Load Bell state |Φ⁻⟩',
+    'tq.tipPsiP': 'Load Bell state |Ψ⁺⟩',
+    'tq.tipPsiM': 'Load Bell state |Ψ⁻⟩',
+    'tq.tipGrover': 'Grover preset: search |11⟩ in 7 steps',
+    'tq.tipReset': 'Reset circuit to |00⟩'
+  };
+
+  const EN_HTML = {
+    'sp.intro': 'An ordinary arrow returns to its starting orientation after a 360° turn. A spin-½ quantum particle (like an electron) does not: one full turn flips its sign (<strong>−ψ</strong>), and only after <strong>720°</strong> (two full turns) does it fully return.',
+    'sp.nextSteps': '<strong>Where next:</strong> once you grasp the spinor’s sign and phase, jump to the “Two qubits” tab, then explore visual puzzles in <strong>Quantum Odyssey</strong> and the circuit builder <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a>.',
+    'sp.footerL': '<strong>Reference:</strong> Planck length l<sub>P</sub> ≈ 1.616 × 10<sup>−35</sup> m · Spinor period: 4π (720°)',
+    'sp.footerR': '<strong>Notebook scale (A5):</strong> 1 : 8.66 × 10<sup>33</sup>',
+
+    'tq.intro': 'A single qubit holds a blend of <strong>|0⟩</strong> and <strong>|1⟩</strong>; two qubits hold all <strong>4 pairs</strong> at once (|00⟩, |01⟩, |10⟩, |11⟩). Gates are simple steps that redistribute weights (<strong>amplitudes</strong>) and signs (+ / −) across them.',
+    'tq.drawerList': '<li><strong>H</strong> — “quantum coin”: splits 0 and 1 evenly (50/50); a second H returns the original state.</li><li><strong>X</strong> — ordinary NOT: swaps 0 and 1.</li><li><strong>Z</strong> — flips the sign (+ to −) on the |1⟩ branch only, affecting the next step.</li><li><strong>CNOT</strong> — links the qubits: flips q₁ only when q₀ = 1.</li><li><strong>CZ</strong> — flips the sign (+ to −) on the |11⟩ pair only.</li><li><strong>Grover |11⟩</strong> — scrub steps 0→7: H shares 25% across all 4 pairs, CZ tags |11⟩ with a minus sign, and the remaining steps boost it to 100%.</li>',
+    'tq.vecHint': 'The label <strong>|01⟩</strong> means “q₀ = 0, q₁ = 1.” The number in front is its signed <strong>amplitude</strong>, and its square <strong>|α|²</strong> is the real probability of seeing that outcome upon measurement.',
+    'tq.nextSteps': '<strong>Why this helps before Quirk & Quantum Odyssey:</strong> in <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a> you’ll build these same circuits from <strong>H / X / Z / CNOT</strong> blocks and watch complex amplitudes live, while in <strong>Quantum Odyssey</strong> you’ll solve the same amplitude and sign shifts as visual puzzles.',
+    'tq.footerL': '<strong>Note:</strong> At maximum entanglement, the reduced density matrix ρ<sub>A</sub> = ½I — the vector shrinks to the sphere’s center.',
+    'tq.footerR': '<strong>State-space dimension:</strong> 2² = 4 basis states',
+
+    'g.intro': 'Before clicking gates in <strong>Quirk</strong> or solving puzzles in <strong>Quantum Odyssey</strong>, it helps to drop the everyday picture of “tiny solid marbles.” This guide rebuilds the picture from scratch — with an <strong>interactive diagram</strong> and direct notebook links in every section.',
+
+    'g.s1.prose': '<p>A quantum is neither an invisible marble you could catch in a net nor a fluid “leaking” out of objects. The universe is filled with fields (electromagnetic, electron, etc.) resembling a taut string or still water. When calm, it looks empty; push it with energy and a wave travels through it.</p><ul><li><strong>Indivisible like a letter:</strong> you can split a word into roots and suffixes, but you cannot write a word that is <strong>3.5 letters</strong> long. Likewise, energy moves in discrete packets — quanta (like clicks of a ratchet wheel: 1, 2, or 3 teeth, never half a tooth).</li><li><strong>All-or-nothing rule:</strong> light from your screen is a stream of indivisible “letters” (photons), and textbook “dumbbell” orbitals aren’t tracks of a flying ball — they are standing-wave shapes formed around a nucleus.</li></ul>',
+    'g.s1.compare': 'In a classical analog wave, state changes continuously. In the Notebook, a single qubit is strictly measured into two discrete levels — <strong>|0⟩</strong> or <strong>|1⟩</strong>, with no “half-bit” — and spinor rotations step through exact phase positions.',
+
+    'g.s2.prose': '<p>A letter “A” floating by itself has neither address nor motion. For a signal to be born and travel, it needs a reference <strong>“ground”</strong> — just like a radio antenna rod that will not radiate without a counterpoise:</p><ul><li>For a written letter, “ground” is the white page; for sound, it is silence before and after.</li><li>For an atom, “ground” is the lowest energy rung: a photon is emitted precisely on the drop from high to low.</li></ul><p>In 3D space, a single quantum carries two perpendicular sweeps:</p><ul><li><strong>Parallel (E, space):</strong> the gap between “+” and “−” draws a vertical line — like a printed letter seen all at once.</li><li><strong>Sequential (B, time):</strong> its change in time curls a horizontal swirl at <strong>90°</strong> — like the letter spoken aloud in time.</li><li><strong>Direction (k = E × B):</strong> two perpendicular oscillations leave exactly one free direction — forward, from transmitter to receiver.</li></ul>',
+    'g.s2.compare': 'In “Two qubits,” the role of radio “ground” is played by the initial <strong>|0⟩</strong> wire (both qubits start resting at <strong>|00⟩</strong>). Every algorithm launches from this reference level before entering symmetry.',
+
+    'g.s3.prose': '<p>While a photon or electron travels from source to receiver, it obeys pure symmetry:</p><ul><li><strong>No address in flight:</strong> the wave spreads across all possible paths at once, like sound filling a concert hall. There is no “marble coordinate” — only a probability map and phase (crest or trough).</li><li><strong>At detection, “nature’s blockchain” kicks in:</strong> a single quantum is indivisible. No <em>double spending</em> and no cloning stop nature from spending one photon twice or copying an unknown quantum “banknote.”</li><li><strong>Atomic transaction:</strong> on a camera sensor, the entire packet collapses into exactly one pixel, instantly zeroing out every other point — the balance always totals <strong>100%</strong>.</li></ul>',
+    'g.s3.compare': 'Watch the <strong>“Probability |α|²”</strong> column in “Two qubits”: however widely the wave spreads across |00⟩, |01⟩, |10⟩, and |11⟩ (say, 25% + 25% + 25% + 25%), the total is always exactly <strong>100%</strong>. Measurement picks just one address.',
+
+    'g.s4.prose': '<p>When two particles are born in a single event, there is no invisible wire or “telepathy” between them. That illusion comes from insisting on picturing two separate marbles.</p><ul><li><strong>One stick / one bank account:</strong> if the left end of a meter stick sits 50 cm left of center, the right end must sit 50 cm right by pure geometry — no radio message needed.</li><li><strong>No signaling between detectors:</strong> Alice on Earth and Bob on the Moon each see pure random sequences of 0s and 1s. Pressing a button sends no message.</li><li><strong>Common cause in the past:</strong> the link runs from their shared birth event out to each detector. Perfect match (or opposition) appears only when they compare logs.</li></ul>',
+    'g.s4.compare': 'In the <strong>|Φ⁺⟩</strong> and <strong>|Ψ⁻⟩</strong> presets, entanglement hits <strong>100%</strong> and both Bloch arrows shrink to the center: individually each qubit is totally random, because all the information lives in their correlation.',
+
+    'g.s5.prose': '<p>Inside a real superconducting processor, a qubit is a microscopic <strong>LC circuit</strong> (capacitor + nonlinear inductor — a Josephson junction) cooled nearly to absolute zero (<strong>−273.14 °C</strong>) to suppress thermal noise.</p><ul><li><strong>Why a Josephson junction:</strong> in an ordinary LC oscillator every energy rung is evenly spaced, so a pulse could leak into level 2 or 3. Nonlinearity makes the gap between <strong>|0⟩</strong> and <strong>|1⟩</strong> unique — creating an “artificial atom.”</li><li><strong>|0⟩ and |1⟩:</strong> the circuit’s resting ground level and the state after absorbing exactly one microwave quantum.</li><li><strong>H, X, Z gates:</strong> precision microwave pulses of tuned duration and phase (like radio I/Q modulation) that rotate the circuit state.</li></ul>',
+    'g.s5.compare': 'The <strong>H</strong>, <strong>X</strong>, and <strong>Z</strong> buttons along the top of “Two qubits” model those exact microwave pulses on wire <strong>q₀</strong> or <strong>q₁</strong>. Two-qubit <strong>CNOT</strong> and <strong>CZ</strong> gates are coupling pulses between neighboring circuits.',
+
+    'g.s6.prose': '<p>An isolated qubit has no absolute “North” or “South.” The <strong>|0⟩</strong> and <strong>|1⟩</strong> poles are defined by the observer’s measuring hardware and reference oscillator phase.</p><ul><li><strong>Latitude θ (up–down):</strong> energy balance — how close the circuit is to ground |0⟩ or excited |1⟩.</li><li><strong>Longitude φ (around the equator):</strong> relative oscillation phase, i.e., a shift in time.</li><li><strong>Why a full return takes 720°:</strong> a spinor couples to 3D space like a Dirac belt. Turning <strong>360°</strong> flips the phase to <strong>−ψ</strong>, and only a second turn (<strong>720°</strong>) restores <strong>+ψ</strong>. That minus sign is what enables quantum interference.</li></ul>',
+    'g.s6.compare': 'The “Spinor (1 qubit)” tab demonstrates this <strong>720°</strong> effect live: at <strong>360°</strong> the belt stays twisted with sign <strong>−ψ</strong>, while at <strong>720°</strong> the untangling animation unlocks.',
+
+    'g.s7.prose': '<p>To understand any quantum algorithm, picture the Hadamard gate (<strong>H</strong>) as a quantum Fourier transform — like turning an audio waveform into its frequency spectrum in an MP3:</p><ul><li><strong>1. First H erases address:</strong> a localized signal on ground |0⟩ becomes a flat spectrum |+⟩ where both outcomes share equal weight.</li><li><strong>2. Z breaks symmetry at zero energy cost:</strong> the wave height stays unchanged, yet the |1⟩ branch flips by <strong>180°</strong> (a “−” sign).</li><li><strong>3. Second H maps spectrum back to address:</strong> the waves interfere. Without <strong>Z</strong> everything returns to |0⟩; with <strong>Z</strong> crest meets trough — |0⟩ cancels to zero and <strong>100%</strong> emerges in |1⟩.</li></ul>',
+    'g.s7.compare': 'Test it in “Two qubits”: click <strong>Reset</strong>, then place <strong>H → Z → H</strong> on wire <strong>q₀</strong> — you get 100% on <strong>|10⟩</strong>, identical to a single <strong>X</strong> gate. This trick drives both Deutsch’s and Grover’s algorithms.',
+
+    'g.s8.prose': '<p>Now the workflow of a quantum computer fits into three beats:</p><ul><li><strong>Birth (“ground”):</strong> initialize the register to |00⟩ — address is sharp, no symmetry yet.</li><li><strong>Erase address & interfere:</strong> spread the probability budget evenly across all entries, tag the target with a minus sign (oracle <strong>CZ</strong>), and reflect amplitudes across their average (diffuser <strong>H → X → CZ → X → H</strong>).</li><li><strong>Measure (return to address):</strong> “anti-double-spending” fires — the surviving wave collapses onto the single correct answer <strong>|11⟩</strong> (<strong>100%</strong>).</li></ul><p style="font-size:0.82rem;color:var(--ink-muted);">Small note: at step 7 the amplitude is <strong>−1.00 |11⟩</strong>. A global minus sign does not change probability ((−1)² = 1 = 100%).</p>',
+    'g.s8.compare': 'Open that exact step on the real circuit in “Two qubits” — compare the bars above against the amplitude table, wires, and Bloch spheres (notice how entanglement jumps to <strong>100%</strong> at steps 2–4, then drops back to <strong>0%</strong> by step 7!).',
+
+    'g.bridgeQuirk': '<strong>Next in Quirk</strong>In <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">algassert.com/quirk</a> you’ll see these same amplitudes as live circles with phase needles, and you can edit the oracle (clicking control dots •) to search any target among 4, 8, or 16 states.',
+    'g.bridgeOdyssey': '<strong>Next in Quantum Odyssey</strong>Those same amplitude shifts and phase flips become visual puzzles: arrange rotations and entanglers so wrong paths cancel to zero and all probability lands on the target output.',
+    'g.footerL': '<strong>Tip:</strong> read the sections in order and immediately test each one using the “Open…” buttons inside the notebook.',
+    'g.footerR': '<strong>8 sections · 8 interactive models</strong>'
+  };
+
+  const ruCache = {
+    title: document.title,
+    text: new Map(),
+    html: new Map(),
+    titleAttr: new Map(),
+    ariaAttr: new Map()
+  };
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    ruCache.text.set(el, el.textContent);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    ruCache.html.set(el, el.innerHTML);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    ruCache.titleAttr.set(el, el.getAttribute('title') || '');
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    ruCache.ariaAttr.set(el, el.getAttribute('aria-label') || '');
+  });
+
+  const btnRu = document.getElementById('btnLangRu');
+  const btnEn = document.getElementById('btnLangEn');
+  const listeners = [];
+
+  function readSavedLang() {
+    try {
+      const saved = window.localStorage.getItem('qn_lang');
+      return saved === 'en' ? 'en' : 'ru';
+    } catch {
+      return 'ru';
+    }
+  }
+
+  let currentLang = readSavedLang();
+
+  function applyStaticDom() {
+    const isEn = currentLang === 'en';
+    document.documentElement.lang = currentLang;
+    document.title = isEn ? EN_TEXT['doc.title'] : ruCache.title;
+
+    ruCache.text.forEach((ruVal, el) => {
+      const key = el.getAttribute('data-i18n');
+      el.textContent = isEn && EN_TEXT[key] !== undefined ? EN_TEXT[key] : ruVal;
+    });
+    ruCache.html.forEach((ruVal, el) => {
+      const key = el.getAttribute('data-i18n-html');
+      el.innerHTML = isEn && EN_HTML[key] !== undefined ? EN_HTML[key] : ruVal;
+    });
+    ruCache.titleAttr.forEach((ruVal, el) => {
+      const key = el.getAttribute('data-i18n-title');
+      el.setAttribute('title', isEn && EN_TEXT[key] !== undefined ? EN_TEXT[key] : ruVal);
+    });
+    ruCache.ariaAttr.forEach((ruVal, el) => {
+      const key = el.getAttribute('data-i18n-aria-label');
+      el.setAttribute('aria-label', isEn && EN_TEXT[key] !== undefined ? EN_TEXT[key] : ruVal);
+    });
+
+    btnRu.classList.toggle('active', !isEn);
+    btnRu.setAttribute('aria-pressed', String(!isEn));
+    btnEn.classList.toggle('active', isEn);
+    btnEn.setAttribute('aria-pressed', String(isEn));
+  }
+
+  const api = {
+    get lang() { return currentLang; },
+    isEn() { return currentLang === 'en'; },
+    t(ru, en) { return currentLang === 'en' ? en : ru; },
+    onChange(fn) {
+      listeners.push(fn);
+    },
+    setLang(next) {
+      const normalized = next === 'en' ? 'en' : 'ru';
+      if (normalized === currentLang) {
+        applyStaticDom();
+        return;
+      }
+      currentLang = normalized;
+      try {
+        window.localStorage.setItem('qn_lang', currentLang);
+      } catch {
+        /* ignore storage errors in restricted contexts */
+      }
+      applyStaticDom();
+      listeners.forEach((fn) => fn(currentLang));
+    }
+  };
+
+  window.QNI18N = api;
+
+  btnRu.addEventListener('click', () => api.setLang('ru'));
+  btnEn.addEventListener('click', () => api.setLang('en'));
+
+  // Listen to safe language sync messages from the parent wrapper (optional)
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'qn-set-lang' && (e.data.lang === 'ru' || e.data.lang === 'en')) {
+      api.setLang(e.data.lang);
+    }
+  });
+
+  applyStaticDom();
+})();
+</script>
 
 <!-- ============================================================
      ОБЩИЙ ПОМОЩНИК HiDPI CANVAS
@@ -2020,37 +2366,38 @@ window.QuantumCanvas = {
 ============================================================ -->
 <script>
 (() => {
+  const tr = (ru, en) => (window.QNI18N ? window.QNI18N.t(ru, en) : ru);
   const angles = [0, 180, 360, 540, 720];
 
   // Rk(180°) = exp(-i π σk / 2) = -i σk
   const axes3D = [
-    { id: 'I',  label: 'I = 0° (тождественный)',    deg: 0,   axis: 'Z' },
-    { id: 'Rx', label: 'Rx(180°) = −iσx',           deg: 180, axis: 'X' },
-    { id: 'Ry', label: 'Ry(180°) = −iσy',           deg: 180, axis: 'Y' },
-    { id: 'Rz', label: 'Rz(180°) = −iσz',           deg: 180, axis: 'Z' }
+    { id: 'I',  label: 'I = 0° (тождественный)', labelEn: 'I = 0° (identity)', deg: 0,   axis: 'Z' },
+    { id: 'Rx', label: 'Rx(180°) = −iσx',        labelEn: 'Rx(180°) = −iσx',   deg: 180, axis: 'X' },
+    { id: 'Ry', label: 'Ry(180°) = −iσy',        labelEn: 'Ry(180°) = −iσy',   deg: 180, axis: 'Y' },
+    { id: 'Rz', label: 'Rz(180°) = −iσz',        labelEn: 'Rz(180°) = −iσz',   deg: 180, axis: 'Z' }
   ];
 
   // Точная алгебра произведений SU(2): R₁ · R₂ |ψ⟩ (сначала применяется R₂, затем R₁)
   const quatMul = {
-    'I,I':   { text: '+ψ',    deg: 0,   axis: 'Z', note: 'Тождественное преобразование: спинор не изменился (+ψ).' },
-    'I,Rx':  { text: '−iσx',  deg: 180, axis: 'X', note: 'I · Rx = Rx(180°) = −iσx.' },
-    'I,Ry':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'I · Ry = Ry(180°) = −iσy.' },
-    'I,Rz':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'I · Rz = Rz(180°) = −iσz.' },
+    'I,I':   { text: '+ψ',    deg: 0,   axis: 'Z', note: 'Тождественное преобразование: спинор не изменился (+ψ).', noteEn: 'Identity transformation: the spinor is unchanged (+ψ).' },
+    'I,Rx':  { text: '−iσx',  deg: 180, axis: 'X', note: 'I · Rx = Rx(180°) = −iσx.', noteEn: 'I · Rx = Rx(180°) = −iσx.' },
+    'I,Ry':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'I · Ry = Ry(180°) = −iσy.', noteEn: 'I · Ry = Ry(180°) = −iσy.' },
+    'I,Rz':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'I · Rz = Rz(180°) = −iσz.', noteEn: 'I · Rz = Rz(180°) = −iσz.' },
 
-    'Rx,I':  { text: '−iσx',  deg: 180, axis: 'X', note: 'Rx · I = Rx(180°) = −iσx.' },
-    'Rx,Rx': { text: '−ψ',    deg: 360, axis: 'X', note: 'Rx² = (−iσx)² = −I: поворот на 360° вокруг X меняет знак спинора (−ψ).' },
-    'Rx,Ry': { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rx · Ry |ψ⟩ (сначала Ry, затем Rx) = −σxσy = −iσz = +Rz(180°).' },
-    'Rx,Rz': { text: '+iσy',  deg: 540, axis: 'Y', note: 'Rx · Rz |ψ⟩ (сначала Rz, затем Rx) = −σxσz = +iσy = −Ry(180°) = Ry(540°).' },
+    'Rx,I':  { text: '−iσx',  deg: 180, axis: 'X', note: 'Rx · I = Rx(180°) = −iσx.', noteEn: 'Rx · I = Rx(180°) = −iσx.' },
+    'Rx,Rx': { text: '−ψ',    deg: 360, axis: 'X', note: 'Rx² = (−iσx)² = −I: поворот на 360° вокруг X меняет знак спинора (−ψ).', noteEn: 'Rx² = (−iσx)² = −I: a 360° rotation around X flips the spinor sign (−ψ).' },
+    'Rx,Ry': { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rx · Ry |ψ⟩ (сначала Ry, затем Rx) = −σxσy = −iσz = +Rz(180°).', noteEn: 'Rx · Ry |ψ⟩ (Ry first, then Rx) = −σxσy = −iσz = +Rz(180°).' },
+    'Rx,Rz': { text: '+iσy',  deg: 540, axis: 'Y', note: 'Rx · Rz |ψ⟩ (сначала Rz, затем Rx) = −σxσz = +iσy = −Ry(180°) = Ry(540°).', noteEn: 'Rx · Rz |ψ⟩ (Rz first, then Rx) = −σxσz = +iσy = −Ry(180°) = Ry(540°).' },
 
-    'Ry,I':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'Ry · I = Ry(180°) = −iσy.' },
-    'Ry,Rx': { text: '+iσz',  deg: 540, axis: 'Z', note: 'Некоммутативность: Ry · Rx |ψ⟩ (сначала Rx, затем Ry) = +iσz = Rz(540°), знак противоположен Rx · Ry!' },
-    'Ry,Ry': { text: '−ψ',    deg: 360, axis: 'Y', note: 'Ry² = (−iσy)² = −I: поворот на 360° вокруг Y меняет знак спинора (−ψ).' },
-    'Ry,Rz': { text: '−iσx',  deg: 180, axis: 'X', note: 'Ry · Rz |ψ⟩ (сначала Rz, затем Ry) = −σyσz = −iσx = +Rx(180°).' },
+    'Ry,I':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'Ry · I = Ry(180°) = −iσy.', noteEn: 'Ry · I = Ry(180°) = −iσy.' },
+    'Ry,Rx': { text: '+iσz',  deg: 540, axis: 'Z', note: 'Некоммутативность: Ry · Rx |ψ⟩ (сначала Rx, затем Ry) = +iσz = Rz(540°), знак противоположен Rx · Ry!', noteEn: 'Non-commutativity: Ry · Rx |ψ⟩ (Rx first, then Ry) = +iσz = Rz(540°), opposite sign to Rx · Ry!' },
+    'Ry,Ry': { text: '−ψ',    deg: 360, axis: 'Y', note: 'Ry² = (−iσy)² = −I: поворот на 360° вокруг Y меняет знак спинора (−ψ).', noteEn: 'Ry² = (−iσy)² = −I: a 360° rotation around Y flips the spinor sign (−ψ).' },
+    'Ry,Rz': { text: '−iσx',  deg: 180, axis: 'X', note: 'Ry · Rz |ψ⟩ (сначала Rz, затем Ry) = −σyσz = −iσx = +Rx(180°).', noteEn: 'Ry · Rz |ψ⟩ (Rz first, then Ry) = −σyσz = −iσx = +Rx(180°).' },
 
-    'Rz,I':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rz · I = Rz(180°) = −iσz.' },
-    'Rz,Rx': { text: '−iσy',  deg: 180, axis: 'Y', note: 'Rz · Rx |ψ⟩ (сначала Rx, затем Rz) = −σzσx = −iσy = +Ry(180°).' },
-    'Rz,Ry': { text: '+iσx',  deg: 540, axis: 'X', note: 'Rz · Ry |ψ⟩ (сначала Ry, затем Rz) = −σzσy = +iσx = −Rx(180°) = Rx(540°).' },
-    'Rz,Rz': { text: '−ψ',    deg: 360, axis: 'Z', note: 'Rz² = (−iσz)² = −I: поворот на 360° вокруг Z меняет знак спинора (−ψ).' }
+    'Rz,I':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rz · I = Rz(180°) = −iσz.', noteEn: 'Rz · I = Rz(180°) = −iσz.' },
+    'Rz,Rx': { text: '−iσy',  deg: 180, axis: 'Y', note: 'Rz · Rx |ψ⟩ (сначала Rx, затем Rz) = −σzσx = −iσy = +Ry(180°).', noteEn: 'Rz · Rx |ψ⟩ (Rx first, then Rz) = −σzσx = −iσy = +Ry(180°).' },
+    'Rz,Ry': { text: '+iσx',  deg: 540, axis: 'X', note: 'Rz · Ry |ψ⟩ (сначала Ry, затем Rz) = −σzσy = +iσx = −Rx(180°) = Rx(540°).', noteEn: 'Rz · Ry |ψ⟩ (Ry first, then Rz) = −σzσy = +iσx = −Rx(180°) = Rx(540°).' },
+    'Rz,Rz': { text: '−ψ',    deg: 360, axis: 'Z', note: 'Rz² = (−iσz)² = −I: поворот на 360° вокруг Z меняет знак спинора (−ψ).', noteEn: 'Rz² = (−iσz)² = −I: a 360° rotation around Z flips the spinor sign (−ψ).' }
   };
 
   let mode = 'axis';
@@ -2061,6 +2408,7 @@ window.QuantumCanvas = {
   let arcStartDeg = 0;
   let untangleProgress = 0;
   let isUntangling = false;
+  let currentNoteKey = null;
   let rafId = null;
 
   const spinorApp       = document.getElementById('spinorApp');
@@ -2173,36 +2521,41 @@ window.QuantumCanvas = {
         tbody.appendChild(tr);
       });
 
-      legendEl.innerHTML =
+      legendEl.innerHTML = tr(
         `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: удвоение угла (только «чистые» ±ψ)</span>` +
         `<span><i class="dot" style="border:1.5px solid #d4a338"></i> Золотая рамка (сумма 720°): открывает кнопку распутывания</span>` +
-        `<span>Выбери два поворота подряд (θ₁ и θ₂): ±iψ — промежуточная фаза на четверть круга.</span>`;
+        `<span>Выбери два поворота подряд (θ₁ и θ₂): ±iψ — промежуточная фаза на четверть круга.</span>`,
+        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Main diagonal: doubled angle (pure ±ψ only)</span>` +
+        `<span><i class="dot" style="border:1.5px solid #d4a338"></i> Gold border (sum 720°): unlocks the untangle button</span>` +
+        `<span>Pick two rotations in a row (θ₁ and θ₂): ±iψ is the quarter-turn intermediate phase.</span>`
+      );
     } else {
       sliderContainer.style.display = 'none';
 
       const headRow = document.createElement('tr');
       const corner = document.createElement('th');
       corner.textContent = 'R₁ · R₂';
-      corner.title = 'Операторное произведение: сначала применяется R₂, затем R₁';
+      corner.title = tr('Операторное произведение: сначала применяется R₂, затем R₁', 'Operator product: R₂ is applied first, then R₁');
       headRow.appendChild(corner);
       axes3D.forEach((a) => {
         const th = document.createElement('th');
         th.textContent = a.id;
-        th.title = a.label;
+        th.title = tr(a.label, a.labelEn);
         headRow.appendChild(th);
       });
       tbody.appendChild(headRow);
 
       axes3D.forEach((rObj, r) => {
-        const tr = document.createElement('tr');
+        const trEl = document.createElement('tr');
         const rh = document.createElement('th');
         rh.textContent = rObj.id;
-        rh.title = rObj.label;
-        tr.appendChild(rh);
+        rh.title = tr(rObj.label, rObj.labelEn);
+        trEl.appendChild(rh);
 
         axes3D.forEach((cObj, c) => {
           const td = document.createElement('td');
-          const cell = quatMul[`${rObj.id},${cObj.id}`];
+          const key = `${rObj.id},${cObj.id}`;
+          const cell = quatMul[key];
           td.textContent = cell.text;
           td.title = `${rObj.id} · ${cObj.id} = ${cell.text}`;
 
@@ -2213,20 +2566,24 @@ window.QuantumCanvas = {
             selRow = r;
             selCol = c;
             arcStartDeg = 0;
-            setAngle(cell.deg, cell.axis, cell.note);
+            setAngle(cell.deg, cell.axis, key);
             buildTable();
           });
 
-          tr.appendChild(td);
+          trEl.appendChild(td);
         });
 
-        tbody.appendChild(tr);
+        tbody.appendChild(trEl);
       });
 
-      legendEl.innerHTML =
+      legendEl.innerHTML = tr(
         `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: 360° вокруг одной оси = −ψ</span>` +
         `<span>Каждый шаг — поворот на 180° вокруг оси X, Y или Z; σ — стандартное имя матрицы такого поворота.</span>` +
-        `<span>Сравни Rx·Ry и Ry·Rx: порядок важен (R₁·R₂ читается справа налево: сначала R₂, потом R₁).</span>`;
+        `<span>Сравни Rx·Ry и Ry·Rx: порядок важен (R₁·R₂ читается справа налево: сначала R₂, потом R₁).</span>`,
+        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Main diagonal: 360° around one axis = −ψ</span>` +
+        `<span>Each step is a 180° turn around X, Y, or Z; σ is the standard Pauli matrix name for that rotation.</span>` +
+        `<span>Compare Rx·Ry vs. Ry·Rx: order matters (R₁·R₂ reads right-to-left: R₂ first, then R₁).</span>`
+      );
     }
 
     tableEl.appendChild(tbody);
@@ -2253,58 +2610,82 @@ window.QuantumCanvas = {
       untangleBtn.disabled = false;
       untangleBtn.classList.remove('locked');
       untangleBtn.textContent = untangleProgress >= 1
-        ? 'Повторить анимацию распутывания (720°)'
-        : 'Анимация распутывания ремня (720°)';
+        ? tr('Повторить анимацию распутывания (720°)', 'Replay untangle animation (720°)')
+        : tr('Анимация распутывания ремня (720°)', 'Play belt untangle animation (720°)');
     } else if (is360) {
       untangleBtn.disabled = true;
       untangleBtn.classList.add('locked');
-      untangleBtn.textContent = 'При 360° ремень не распутать';
+      untangleBtn.textContent = tr('При 360° ремень не распутать', 'Cannot untangle at 360°');
     } else {
       untangleBtn.disabled = true;
       untangleBtn.classList.add('locked');
-      untangleBtn.textContent = 'Распутывание доступно при 720°';
+      untangleBtn.textContent = tr('Распутывание доступно при 720°', 'Untangle unlocks at 720°');
     }
   }
 
-  function setAngle(deg, axis = 'Z', customNote = null) {
+  function renderStatus() {
+    const stateStr = formatSpinorState(currentDeg);
+    const is720 = Math.abs(currentDeg - 720) <= 5;
+    const is360 = Math.abs(currentDeg - 360) <= 5;
+
+    if (untangleProgress >= 1 && is720) {
+      setStatus([
+        { tag: 'strong', text: tr('Готово!', 'Done!') },
+        tr(
+          ' Ремень распрямился без вращения пряжки — топологический путь в 720° стянулся в точку.',
+          ' The belt straightened without turning the buckle — the 720° topological loop shrank to a point.'
+        )
+      ]);
+      return;
+    }
+
+    if (currentNoteKey && quatMul[currentNoteKey]) {
+      const cell = quatMul[currentNoteKey];
+      setStatus([tr(cell.note, cell.noteEn)]);
+      return;
+    }
+
+    if (currentDeg === 0) {
+      setStatus([
+        tr('Исходное состояние ', 'Initial state '),
+        { tag: 'strong', text: '+ψ' },
+        tr('. Ремень прямой, фаза 0°.', '. Belt is flat, phase 0°.')
+      ]);
+    } else if (is360) {
+      setStatus([
+        tr('Поворот на ', 'Rotated by '), { tag: 'strong', text: '360°' },
+        tr(': волновая функция сменила знак (', ': the wavefunction flipped sign ('), { tag: 'strong', text: '−ψ' },
+        tr('). Ремень перекручен на 1 оборот — распутать без вращения пряжки ', '). The belt has 1 twist — untangling without turning the buckle is '),
+        { tag: 'strong', text: tr('невозможно', 'impossible') }, '.'
+      ]);
+    } else if (is720) {
+      setStatus([
+        tr('Поворот на ', 'Rotated by '), { tag: 'strong', text: '720°' },
+        tr(': спинор вернулся в ', ': the spinor returned to '), { tag: 'strong', text: '+ψ' },
+        tr('! Топологический узел развязывается — нажмите кнопку распутывания.', '! The topological twist unlocks — press the untangle button.')
+      ]);
+    } else {
+      setStatus([
+        tr('Промежуточная суперпозиция ', 'Intermediate superposition '), { tag: 'strong', text: stateStr },
+        tr(` (ось ${currentAxis}). Угол закрутки ремня: ${currentDeg}°.`, ` (axis ${currentAxis}). Belt twist angle: ${currentDeg}°.`)
+      ]);
+    }
+  }
+
+  function setAngle(deg, axis = 'Z', noteKey = null) {
     stopAnimation();
     isUntangling = false;
     untangleProgress = 0;
 
     currentDeg  = Math.max(0, Math.min(720, deg));
     currentAxis = axis;
+    currentNoteKey = noteKey;
     sliderEl.value = currentDeg;
 
     const stateStr = formatSpinorState(currentDeg);
     angleReadout.textContent = `${currentDeg}° → ${stateStr}`;
 
-    const is720 = Math.abs(currentDeg - 720) <= 5;
-    const is360 = Math.abs(currentDeg - 360) <= 5;
-
-    if (customNote) {
-      setStatus([customNote]);
-    } else if (currentDeg === 0) {
-      setStatus(['Исходное состояние ', { tag: 'strong', text: '+ψ' }, '. Ремень прямой, фаза 0°.']);
-    } else if (is360) {
-      setStatus([
-        'Поворот на ', { tag: 'strong', text: '360°' },
-        ': волновая функция сменила знак (', { tag: 'strong', text: '−ψ' },
-        '). Ремень перекручен на 1 оборот — распутать без вращения пряжки ',
-        { tag: 'strong', text: 'невозможно' }, '.'
-      ]);
-    } else if (is720) {
-      setStatus([
-        'Поворот на ', { tag: 'strong', text: '720°' },
-        ': спинор вернулся в ', { tag: 'strong', text: '+ψ' },
-        '! Топологический узел развязывается — нажмите кнопку распутывания.'
-      ]);
-    } else {
-      setStatus([
-        'Промежуточная суперпозиция ', { tag: 'strong', text: stateStr },
-        ` (ось ${currentAxis}). Угол закрутки ремня: ${currentDeg}°.`
-      ]);
-    }
-
+    renderStatus();
     updateUntangleButton();
     renderVisuals();
   }
@@ -2384,8 +2765,8 @@ window.QuantumCanvas = {
     ctx.fillStyle = '#52665c';
     ctx.font = '11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Книга', anchorX - 5, midY + 50);
-    ctx.fillText(`Пряжка (${currentAxis})`, buckleX + 1, midY + 50);
+    ctx.fillText(tr('Книга', 'Book'), anchorX - 5, midY + 50);
+    ctx.fillText(tr(`Пряжка (${currentAxis})`, `Buckle (${currentAxis})`), buckleX + 1, midY + 50);
   }
 
   function drawBloch() {
@@ -2461,10 +2842,7 @@ window.QuantumCanvas = {
       isUntangling = false;
       rafId = null;
       updateUntangleButton();
-      setStatus([
-        { tag: 'strong', text: 'Готово!' },
-        ' Ремень распрямился без вращения пряжки — топологический путь в 720° стянулся в точку.'
-      ]);
+      renderStatus();
       return;
     }
 
@@ -2522,7 +2900,7 @@ window.QuantumCanvas = {
     selCol = 2;
     const cell = quatMul['Rx,Ry'];
     arcStartDeg = 0;
-    setAngle(cell.deg, cell.axis, cell.note);
+    setAngle(cell.deg, cell.axis, 'Rx,Ry');
     buildTable();
   });
 
@@ -2558,6 +2936,15 @@ window.QuantumCanvas = {
     }
   };
 
+  if (window.QNI18N) {
+    window.QNI18N.onChange(() => {
+      buildTable();
+      renderStatus();
+      updateUntangleButton();
+      renderVisuals();
+    });
+  }
+
   buildTable();
   setAngle(0, 'Z', null);
 })();
@@ -2572,22 +2959,23 @@ window.QuantumCanvas = {
   let columns = [];
   let activeStep = 0;
 
+  const tr = (ru, en) => (window.QNI18N ? window.QNI18N.t(ru, en) : ru);
   const basisLabels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
 
   const gateTooltips = {
-    'H':    'Адамар (H): суперпозиция (клик — удалить)',
-    'X':    'Паули-X (NOT): инверсия бита (клик — удалить)',
-    'Z':    'Паули-Z: сдвиг фазы на π для |1⟩ (клик — удалить)',
-    'CNOT': 'CNOT (q₀ → q₁): управляемое НЕ (клик — удалить)',
-    'CZ':   'CZ (q₀ · q₁): инверсия фазы |11⟩ (клик — удалить)'
+    'H':    ['Адамар (H): суперпозиция (клик — удалить)', 'Hadamard (H): superposition (click to remove)'],
+    'X':    ['Паули-X (NOT): инверсия бита (клик — удалить)', 'Pauli-X (NOT): bit flip (click to remove)'],
+    'Z':    ['Паули-Z: сдвиг фазы на π для |1⟩ (клик — удалить)', 'Pauli-Z: π phase flip on |1⟩ (click to remove)'],
+    'CNOT': ['CNOT (q₀ → q₁): управляемое НЕ (клик — удалить)', 'CNOT (q₀ → q₁): controlled-NOT (click to remove)'],
+    'CZ':   ['CZ (q₀ · q₁): инверсия фазы |11⟩ (клик — удалить)', 'CZ (q₀ · q₁): phase flip on |11⟩ (click to remove)']
   };
 
   const gateDescriptions = {
-    'H': 'Адамар H (создание/интерференция суперпозиции)',
-    'X': 'Паули-X (инверсия |0⟩ ↔ |1⟩)',
-    'Z': 'Паули-Z (инверсия фазы |1⟩)',
-    'CNOT': 'CNOT (q₀ → q₁): инвертирует q₁, если q₀ = |1⟩',
-    'CZ': 'CZ: меняет знак амплитуды только у |11⟩'
+    'H':    ['Адамар H (создание/интерференция суперпозиции)', 'Hadamard H (create / interfere superposition)'],
+    'X':    ['Паули-X (инверсия |0⟩ ↔ |1⟩)', 'Pauli-X (flip |0⟩ ↔ |1⟩)'],
+    'Z':    ['Паули-Z (инверсия фазы |1⟩)', 'Pauli-Z (flip phase of |1⟩)'],
+    'CNOT': ['CNOT (q₀ → q₁): инвертирует q₁, если q₀ = |1⟩', 'CNOT (q₀ → q₁): flips q₁ when q₀ = |1⟩'],
+    'CZ':   ['CZ: меняет знак амплитуды только у |11⟩', 'CZ: flips the amplitude sign of |11⟩ only']
   };
 
   const stepSlider    = document.getElementById('stepSlider');
@@ -2728,10 +3116,13 @@ window.QuantumCanvas = {
   function makeRemovableSlot(colIndex, slotKey, isFuture, label, child) {
     const slot = document.createElement('div');
     slot.className = `gate-slot clickable${isFuture ? ' future' : ''}`;
-    slot.title = gateTooltips[label];
+    slot.title = tr(gateTooltips[label][0], gateTooltips[label][1]);
     slot.setAttribute('role', 'button');
     slot.setAttribute('tabindex', '0');
-    slot.setAttribute('aria-label', `${label}, такт ${colIndex + 1}. Нажмите, чтобы удалить.`);
+    slot.setAttribute('aria-label', tr(
+      `${label}, такт ${colIndex + 1}. Нажмите, чтобы удалить.`,
+      `${label}, step ${colIndex + 1}. Press to remove.`
+    ));
     slot.appendChild(child);
 
     const onRemove = () => removeSlot(colIndex, slotKey);
@@ -2756,7 +3147,10 @@ window.QuantumCanvas = {
     const isFull = columns.length >= MAX_COLUMNS;
     addButtons.forEach((btn) => { btn.disabled = isFull; });
     limitNote.textContent = isFull
-      ? `Достигнут лимит схемы (${MAX_COLUMNS} тактов). Удалите гейт или нажмите «Сброс».`
+      ? tr(
+        `Достигнут лимит схемы (${MAX_COLUMNS} тактов). Удалите гейт или нажмите «Сброс».`,
+        `Circuit limit reached (${MAX_COLUMNS} steps). Remove a gate or click “Reset.”`
+      )
       : '';
 
     circuitGrid.textContent = '';
@@ -2850,21 +3244,21 @@ window.QuantumCanvas = {
     // Пояснение текущего такта
     if (activeStep === 0) {
       stepNote.textContent = columns.length === 0
-        ? 'Схема пуста — система находится в начальном состоянии |00⟩.'
-        : 'Начальное состояние |00⟩ до применения первого гейта.';
+        ? tr('Схема пуста — система находится в начальном состоянии |00⟩.', 'Circuit is empty — system is in the initial |00⟩ state.')
+        : tr('Начальное состояние |00⟩ до применения первого гейта.', 'Initial |00⟩ state before the first gate is applied.');
     } else {
       const col = columns[activeStep - 1];
       stepNote.textContent = '';
       const strong = document.createElement('strong');
-      strong.textContent = `Такт ${activeStep}: `;
+      strong.textContent = tr(`Такт ${activeStep}: `, `Step ${activeStep}: `);
       stepNote.appendChild(strong);
 
       if (col.twoQ) {
-        stepNote.appendChild(document.createTextNode(gateDescriptions[col.twoQ]));
+        stepNote.appendChild(document.createTextNode(tr(gateDescriptions[col.twoQ][0], gateDescriptions[col.twoQ][1])));
       } else {
         const parts = [];
-        if (col.q0) parts.push(`q₀ → ${gateDescriptions[col.q0]}`);
-        if (col.q1) parts.push(`q₁ → ${gateDescriptions[col.q1]}`);
+        if (col.q0) parts.push(`q₀ → ${tr(gateDescriptions[col.q0][0], gateDescriptions[col.q0][1])}`);
+        if (col.q1) parts.push(`q₁ → ${tr(gateDescriptions[col.q1][0], gateDescriptions[col.q1][1])}`);
         stepNote.appendChild(document.createTextNode(parts.join(' · ')));
       }
     }
@@ -2939,7 +3333,7 @@ window.QuantumCanvas = {
     // Запутанность (с согласованным порогом)
     const entPct = Math.round(bloch.concurrence * 100);
     const isEntangled = entPct > 0;
-    document.getElementById('entanglePct').textContent = `Запутанность: ${entPct}%`;
+    document.getElementById('entanglePct').textContent = tr(`Запутанность: ${entPct}%`, `Entanglement: ${entPct}%`);
 
     const infoBox = document.getElementById('entangleInfo');
     infoBox.textContent = '';
@@ -2947,18 +3341,27 @@ window.QuantumCanvas = {
     if (entPct >= 99) {
       infoBox.className = 'entangle-badge entangled';
       const sEl = document.createElement('strong');
-      sEl.textContent = 'Максимальная запутанность (100%)! ';
-      infoBox.append(sEl, document.createTextNode('Индивидуальные векторы схлопнулись в центр сфер: измерение q₀ мгновенно определяет исход q₁.'));
+      sEl.textContent = tr('Максимальная запутанность (100%)! ', 'Maximum entanglement (100%)! ');
+      infoBox.append(sEl, document.createTextNode(tr(
+        'Индивидуальные векторы схлопнулись в центр сфер: измерение q₀ мгновенно определяет исход q₁.',
+        'Individual vectors collapsed to the sphere centers: measuring q₀ instantly determines q₁.'
+      )));
     } else if (isEntangled) {
       infoBox.className = 'entangle-badge entangled';
       const sEl = document.createElement('strong');
-      sEl.textContent = `Частичная запутанность (${entPct}%): `;
-      infoBox.append(sEl, document.createTextNode('векторы укоротились внутри сфер Блоха.'));
+      sEl.textContent = tr(`Частичная запутанность (${entPct}%): `, `Partial entanglement (${entPct}%): `);
+      infoBox.append(sEl, document.createTextNode(tr(
+        'векторы укоротились внутри сфер Блоха.',
+        'the vectors have shrunk inside the Bloch spheres.'
+      )));
     } else {
       infoBox.className = 'entangle-badge';
       const sEl = document.createElement('strong');
-      sEl.textContent = 'Сепарабельное состояние (0%): ';
-      infoBox.append(sEl, document.createTextNode('кубиты независимы, оба вектора лежат на поверхности сфер Блоха.'));
+      sEl.textContent = tr('Сепарабельное состояние (0%): ', 'Separable state (0%): ');
+      infoBox.append(sEl, document.createTextNode(tr(
+        'кубиты независимы, оба вектора лежат на поверхности сфер Блоха.',
+        'qubits are independent; both vectors sit on the surface of the Bloch spheres.'
+      )));
     }
 
     renderSpheresOnly();
@@ -3121,6 +3524,10 @@ window.QuantumCanvas = {
     }
   };
 
+  if (window.QNI18N) {
+    window.QNI18N.onChange(() => renderAll());
+  }
+
   // Стартуем сразу с полного 7-тактового примера «Гровер |11⟩»
   loadPreset('Grover11');
 })();
@@ -3131,6 +3538,7 @@ window.QuantumCanvas = {
 ============================================================ -->
 <script>
 (() => {
+  const tr = (ru, en) => (window.QNI18N ? window.QNI18N.t(ru, en) : ru);
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent = null) => {
     const node = document.createElementNS(SVG_NS, tag);
@@ -3139,6 +3547,8 @@ window.QuantumCanvas = {
     return node;
   };
   const clear = (node) => { node.textContent = ''; };
+  const refreshers = [];
+  const registerRefresh = (fn) => refreshers.push(fn);
 
   /* ---- 1. Кран против трещотки (дискретность кванта) ---- */
   (() => {
@@ -3150,18 +3560,24 @@ window.QuantumCanvas = {
     const badge = document.getElementById('gQReadoutBadge');
     const valEl = document.getElementById('gQVal');
     const note = document.getElementById('gQNote');
-    const letters = ['А', 'Б', 'В', 'Г'];
+    const lettersRu = ['А', 'Б', 'В', 'Г'];
+    const lettersEn = ['A', 'B', 'C', 'D'];
 
     function render() {
       const raw = Number(slider.value);
       const eff = isQuantum ? Math.round(raw) : raw;
-      valEl.textContent = isQuantum ? `${eff} (из ${raw.toFixed(1)})` : raw.toFixed(1);
+      const letters = window.QNI18N?.isEn() ? lettersEn : lettersRu;
+      valEl.textContent = isQuantum
+        ? tr(`${eff} (из ${raw.toFixed(1)})`, `${eff} (from ${raw.toFixed(1)})`)
+        : raw.toFixed(1);
       badge.textContent = isQuantum
-        ? `${eff} ${eff === 1 ? 'квант' : (eff >= 2 && eff <= 4 ? 'кванта' : 'квантов')}`
-        : `Непрерывно: ${raw.toFixed(1)}`;
+        ? tr(
+          `${eff} ${eff === 1 ? 'квант' : (eff >= 2 && eff <= 4 ? 'кванта' : 'квантов')}`,
+          `${eff} ${eff === 1 ? 'quantum' : 'quanta'}`
+        )
+        : tr(`Непрерывно: ${raw.toFixed(1)}`, `Smooth: ${raw.toFixed(1)}`);
 
       clear(svg);
-      // Рамка шкалы
       el('rect', { x: 14, y: 14, width: 292, height: 28, rx: 4, fill: '#eef4f0', stroke: '#9eb3a8' }, svg);
       if (isQuantum) {
         for (let i = 0; i < 4; i++) {
@@ -3178,7 +3594,6 @@ window.QuantumCanvas = {
           }, svg);
           t.textContent = letters[i];
         }
-        // Ступени (трещотка)
         let d = 'M 18 92';
         for (let i = 0; i <= 4; i++) {
           const x = 18 + i * 57;
@@ -3188,7 +3603,10 @@ window.QuantumCanvas = {
         }
         el('path', { d, fill: 'none', stroke: '#2e5a44', 'stroke-width': 2.5 }, svg);
         el('circle', { cx: 18 + eff * 57 + (eff < 4 ? 28.5 : 18), cy: 92 - eff * 11, r: 5.5, fill: '#c84b31' }, svg);
-        note.textContent = `Квантовый режим: энергия щёлкает целыми «буквами» (${eff} × hν). Промежуток ${raw.toFixed(1)} недоступен.`;
+        note.textContent = tr(
+          `Квантовый режим: энергия щёлкает целыми «буквами» (${eff} × hν). Промежуток ${raw.toFixed(1)} недоступен.`,
+          `Quantum mode: energy clicks in whole “letters” (${eff} × hν). Fractional value ${raw.toFixed(1)} is forbidden.`
+        );
       } else {
         const w = (eff / 4) * 284;
         el('rect', { x: 18, y: 18, width: w, height: 20, rx: 3, fill: '#2b6cb0' }, svg);
@@ -3196,10 +3614,15 @@ window.QuantumCanvas = {
         const px = 18 + (eff / 4) * 282;
         const py = 92 - (eff / 4) * 44;
         el('circle', { cx: px, cy: py, r: 5.5, fill: '#c84b31' }, svg);
-        note.textContent = `Классический режим: можно налить любую долю (${raw.toFixed(1)}), как воду из крана.`;
+        note.textContent = tr(
+          `Классический режим: можно налить любую долю (${raw.toFixed(1)}), как воду из крана.`,
+          `Classical mode: you can pour any fraction (${raw.toFixed(1)}), like water from a faucet.`
+        );
       }
       const lbl = el('text', { x: 18, y: 106, 'font-size': 10, fill: '#52665c' }, svg);
-      lbl.textContent = isQuantum ? 'Дискретные ступени: 0, 1, 2, 3, 4' : 'Плавная шкала без ограничений';
+      lbl.textContent = isQuantum
+        ? tr('Дискретные ступени: 0, 1, 2, 3, 4', 'Discrete steps: 0, 1, 2, 3, 4')
+        : tr('Плавная шкала без ограничений', 'Smooth continuous scale');
     }
 
     btnC.addEventListener('click', () => {
@@ -3215,6 +3638,7 @@ window.QuantumCanvas = {
       render();
     });
     slider.addEventListener('input', render);
+    registerRefresh(render);
     render();
   })();
 
@@ -3234,26 +3658,28 @@ window.QuantumCanvas = {
     const svg = document.getElementById('gWaveSvg');
     const note = document.getElementById('gWaveNote');
 
+    function updatePlayLabel() {
+      btnPlay.textContent = playing ? tr('Пауза', 'Pause') : tr('Пуск', 'Play');
+    }
+
     function render() {
       degEl.textContent = `${phaseDeg}°`;
-      badge.textContent = hasGround ? 'Есть опора' : 'Нет «земли»';
+      badge.textContent = hasGround ? tr('Есть опора', 'Grounded') : tr('Нет «земли»', 'No ground');
+      updatePlayLabel();
       clear(svg);
 
-      // Ось направления k (полёта)
       el('line', { x1: 28, y1: 86, x2: 292, y2: 86, stroke: '#1a2620', 'stroke-width': 1.5 }, svg);
-      // Опора / «земля» слева
       if (hasGround) {
         el('rect', { x: 16, y: 54, width: 10, height: 64, rx: 2, fill: '#2e5a44' }, svg);
         el('line', { x1: 21, y1: 118, x2: 21, y2: 132, stroke: '#2e5a44', 'stroke-width': 2 }, svg);
         el('line', { x1: 11, y1: 132, x2: 31, y2: 132, stroke: '#2e5a44', 'stroke-width': 2 }, svg);
         el('line', { x1: 14, y1: 136, x2: 28, y2: 136, stroke: '#2e5a44', 'stroke-width': 1.5 }, svg);
         const gt = el('text', { x: 21, y: 46, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#2e5a44' }, svg);
-        gt.textContent = 'опора';
+        gt.textContent = tr('опора', 'ground');
 
-        // Стрелка направления k (адресность)
         el('polygon', { points: '296,86 286,81 286,91', fill: '#1a2620' }, svg);
         const kt = el('text', { x: 294, y: 104, 'text-anchor': 'end', 'font-size': 10, 'font-weight': 700, fill: '#1a2620' }, svg);
-        kt.textContent = 'k = E × B (полёт)';
+        kt.textContent = tr('k = E × B (полёт)', 'k = E × B (travel)');
 
         const phi = (phaseDeg * Math.PI) / 180;
         let pathE = '';
@@ -3277,21 +3703,27 @@ window.QuantumCanvas = {
         el('path', { d: pathE, fill: 'none', stroke: '#c84b31', 'stroke-width': 2.4 }, svg);
 
         const le = el('text', { x: 42, y: 20, 'font-size': 10, 'font-weight': 700, fill: '#c84b31' }, svg);
-        le.textContent = 'E — вертикаль (пространство)';
+        le.textContent = tr('E — вертикаль (пространство)', 'E — vertical (space)');
         const lb = el('text', { x: 42, y: 34, 'font-size': 10, 'font-weight': 700, fill: '#2b6cb0' }, svg);
-        lb.textContent = 'B — горизонталь под 90° (время)';
-        note.textContent = 'Есть перепад относительно «земли»: E и B перпендикулярны друг другу и уносят квант строго вперёд.';
+        lb.textContent = tr('B — горизонталь под 90° (время)', 'B — horizontal at 90° (time)');
+        note.textContent = tr(
+          'Есть перепад относительно «земли»: E и B перпендикулярны друг другу и уносят квант строго вперёд.',
+          'With a reference “ground,” E and B oscillate at 90° and propel the quantum straight forward.'
+        );
       } else {
         el('circle', { cx: 160, cy: 86, r: 22, fill: 'rgba(141,163,152,0.16)', stroke: '#8da398', 'stroke-dasharray': '4 3' }, svg);
         const mt = el('text', { x: 160, y: 89, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#52665c' }, svg);
-        mt.textContent = 'нет перепада';
-        note.textContent = 'Без опорного уровня («земли») нет ни контраста, ни перепада энергии — волна не получает направления.';
+        mt.textContent = tr('нет перепада', 'no contrast');
+        note.textContent = tr(
+          'Без опорного уровня («земли») нет ни контраста, ни перепада энергии — волна не получает направления.',
+          'Without a reference level (“ground”), there is no energy gradient — the wave has no direction.'
+        );
       }
     }
 
     function stopPlay() {
       playing = false;
-      btnPlay.textContent = 'Пуск';
+      updatePlayLabel();
       if (waveRaf !== null) {
         cancelAnimationFrame(waveRaf);
         waveRaf = null;
@@ -3329,7 +3761,7 @@ window.QuantumCanvas = {
         stopPlay();
       } else {
         playing = true;
-        btnPlay.textContent = 'Пауза';
+        updatePlayLabel();
         waveRaf = requestAnimationFrame(tick);
       }
     });
@@ -3338,6 +3770,7 @@ window.QuantumCanvas = {
       render();
     });
     window.stopGuideWave = stopPlay;
+    registerRefresh(render);
     render();
   })();
 
@@ -3351,6 +3784,8 @@ window.QuantumCanvas = {
     let total = 0;
     let busy = false;
     let waveTimer = null;
+    let lastState = 'ready';
+    let lastPixel = -1;
 
     for (let i = 0; i < 36; i++) {
       const c = document.createElement('div');
@@ -3359,8 +3794,15 @@ window.QuantumCanvas = {
       cells.push(c);
     }
 
-    function updateStats() {
-      stats.textContent = `Испущено: ${total} · Поймано: ${total} · Двойных срабатываний: 0`;
+    function updateTexts() {
+      stats.textContent = tr(
+        `Испущено: ${total} · Поймано: ${total} · Двойных срабатываний: 0`,
+        `Emitted: ${total} · Detected: ${total} · Double hits: 0`
+      );
+      if (lastState === 'ready') badge.textContent = tr('Готов к запуску', 'Ready');
+      else if (lastState === 'wave') badge.textContent = tr('Волна в полёте...', 'Wave in flight...');
+      else if (lastState === 'burst') badge.textContent = tr('Серия +10 завершена', 'Burst +10 complete');
+      else if (lastState === 'hit') badge.textContent = tr(`Клик: пиксель №${lastPixel} (100%)`, `Click: pixel #${lastPixel} (100%)`);
     }
 
     function clearWave() {
@@ -3375,17 +3817,19 @@ window.QuantumCanvas = {
       const target = Math.floor(Math.random() * 36);
       if (withWaveDelay) {
         busy = true;
-        badge.textContent = 'Волна в полёте...';
+        lastState = 'wave';
+        updateTexts();
         cells.forEach((c) => { c.classList.remove('hit'); c.classList.add('wave'); });
         waveTimer = setTimeout(() => {
           waveTimer = null;
           clearWave();
           hits[target] += 1;
           total += 1;
+          lastPixel = target + 1;
+          lastState = 'hit';
           cells[target].classList.add('hit');
           cells[target].textContent = String(hits[target]);
-          badge.textContent = `Клик: пиксель №${target + 1} (100%)`;
-          updateStats();
+          updateTexts();
           busy = false;
         }, 320);
       } else {
@@ -3401,8 +3845,8 @@ window.QuantumCanvas = {
     document.getElementById('gDetFire10').addEventListener('click', () => {
       if (busy) return;
       for (let k = 0; k < 10; k++) fireOne(false);
-      badge.textContent = 'Серия +10 завершена';
-      updateStats();
+      lastState = 'burst';
+      updateTexts();
     });
     document.getElementById('gDetReset').addEventListener('click', () => {
       if (waveTimer !== null) {
@@ -3412,10 +3856,13 @@ window.QuantumCanvas = {
       busy = false;
       hits.fill(0);
       total = 0;
+      lastState = 'ready';
+      lastPixel = -1;
       clearWave();
-      badge.textContent = 'Готов к запуску';
-      updateStats();
+      updateTexts();
     });
+    registerRefresh(updateTexts);
+    updateTexts();
   })();
 
   /* ---- 4. Запутанность без мистики: Алиса и Боб ---- */
@@ -3426,6 +3873,7 @@ window.QuantumCanvas = {
     let count0 = 0;
     let count1 = 0;
     let runs = 0;
+    const history = [];
 
     const btnPsi = document.getElementById('gEntPsi');
     const btnPhi = document.getElementById('gEntPhi');
@@ -3434,50 +3882,81 @@ window.QuantumCanvas = {
     const tbody = document.getElementById('gEntLog');
     const stats = document.getElementById('gEntStats');
 
+    function renderBadgeAndStats() {
+      badge.textContent = pairMode === 'Psi-'
+        ? tr('|Ψ⁻⟩ противоположны', '|Ψ⁻⟩ opposite')
+        : tr('|Φ⁺⟩ совпадают', '|Φ⁺⟩ identical');
+      if (runs === 0) {
+        stats.textContent = tr(
+          'Нажми «Измерить пару», чтобы увидеть случайные биты и строгую согласованность.',
+          'Click “Measure pair” to see random bits with exact correlation.'
+        );
+      } else {
+        stats.textContent = tr(
+          `Алиса получила 0: ${count0} раз, 1: ${count1} раз (случайно ≈50/50). Сверка с Бобом согласована на 100%.`,
+          `Alice got 0: ${count0} times, 1: ${count1} times (random ≈50/50). Comparison with Bob matches 100%.`
+        );
+      }
+    }
+
+    function renderLog() {
+      tbody.textContent = '';
+      history.forEach((row) => {
+        const trEl = document.createElement('tr');
+        const bal = row.mode === 'Psi-' ? '0+1=1' : tr('равны', 'equal');
+        [String(row.run), row.a, row.b, bal].forEach((val) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          trEl.appendChild(td);
+        });
+        tbody.appendChild(trEl);
+      });
+    }
+
     function renderSvg() {
       clear(svg);
-      // Общая причина в прошлом (центр)
       el('line', { x1: 160, y1: 48, x2: 64, y2: 48, stroke: '#2e5a44', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, svg);
       el('line', { x1: 160, y1: 48, x2: 256, y2: 48, stroke: '#2e5a44', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, svg);
       el('circle', { cx: 160, cy: 48, r: 21, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 2 }, svg);
       const st = el('text', { x: 160, y: 52, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#92400e' }, svg);
       st.textContent = pairMode === 'Psi-' ? '|Ψ⁻⟩' : '|Φ⁺⟩';
       const cap = el('text', { x: 160, y: 84, 'text-anchor': 'middle', 'font-size': 9.5, fill: '#52665c' }, svg);
-      cap.textContent = 'общая причина в прошлом';
+      cap.textContent = tr('общая причина в прошлом', 'common cause in the past');
 
-      // Алиса
       el('rect', { x: 16, y: 24, width: 52, height: 48, rx: 6, fill: lastA === '?' ? '#eef4f0' : '#f1f6f3', stroke: '#1a2620', 'stroke-width': 1.5 }, svg);
       const at = el('text', { x: 42, y: 55, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: '#1d3b2c' }, svg);
       at.textContent = lastA;
       const al = el('text', { x: 42, y: 84, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, fill: '#1a2620' }, svg);
-      al.textContent = 'Алиса';
+      al.textContent = tr('Алиса', 'Alice');
 
-      // Боб
       el('rect', { x: 252, y: 24, width: 52, height: 48, rx: 6, fill: lastB === '?' ? '#eef4f0' : '#fdf6f5', stroke: '#1a2620', 'stroke-width': 1.5 }, svg);
       const bt = el('text', { x: 278, y: 55, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: '#c84b31' }, svg);
       bt.textContent = lastB;
       const bl = el('text', { x: 278, y: 84, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, fill: '#1a2620' }, svg);
-      bl.textContent = 'Боб';
+      bl.textContent = tr('Боб', 'Bob');
+    }
+
+    function renderAllEnt() {
+      renderBadgeAndStats();
+      renderLog();
+      renderSvg();
     }
 
     function reset() {
       lastA = '?'; lastB = '?';
       count0 = 0; count1 = 0; runs = 0;
-      tbody.textContent = '';
-      stats.textContent = 'Нажми «Измерить пару», чтобы увидеть случайные биты и строгую согласованность.';
-      renderSvg();
+      history.length = 0;
+      renderAllEnt();
     }
 
     btnPsi.addEventListener('click', () => {
       pairMode = 'Psi-';
-      badge.textContent = '|Ψ⁻⟩ противоположны';
       btnPsi.classList.add('active'); btnPsi.setAttribute('aria-pressed', 'true');
       btnPhi.classList.remove('active'); btnPhi.setAttribute('aria-pressed', 'false');
       reset();
     });
     btnPhi.addEventListener('click', () => {
       pairMode = 'Phi+';
-      badge.textContent = '|Φ⁺⟩ совпадают';
       btnPhi.classList.add('active'); btnPhi.setAttribute('aria-pressed', 'true');
       btnPsi.classList.remove('active'); btnPsi.setAttribute('aria-pressed', 'false');
       reset();
@@ -3489,24 +3968,17 @@ window.QuantumCanvas = {
       lastB = String(b);
       runs += 1;
       if (a === 0) count0 += 1; else count1 += 1;
-
-      const tr = document.createElement('tr');
-      [String(runs), lastA, lastB, pairMode === 'Psi-' ? '0+1=1' : 'равны'].forEach((val) => {
-        const td = document.createElement('td');
-        td.textContent = val;
-        tr.appendChild(td);
-      });
-      tbody.insertBefore(tr, tbody.firstChild);
-      stats.textContent = `Алиса получила 0: ${count0} раз, 1: ${count1} раз (случайно ≈50/50). Сверка с Бобом согласована на 100%.`;
-      renderSvg();
+      history.unshift({ run: runs, a: lastA, b: lastB, mode: pairMode });
+      renderAllEnt();
     });
     document.getElementById('gEntReset').addEventListener('click', reset);
-    renderSvg();
+    registerRefresh(renderAllEnt);
+    renderAllEnt();
   })();
 
   /* ---- 5. Сверхпроводящий LC-контур → кубит ---- */
   (() => {
-    let p1 = 0; // Вероятность |1⟩
+    let p1 = 0;
     let phaseNeg = false;
     const svg = document.getElementById('gLcSvg');
     const badge = document.getElementById('gLcBadge');
@@ -3514,23 +3986,23 @@ window.QuantumCanvas = {
     const btns = document.querySelectorAll('[data-lc]');
 
     function render() {
-      const stateLabel = p1 === 0 ? '|0⟩ (покой)' : p1 === 1 ? '|1⟩ (возбуждён)' : (phaseNeg ? '|−⟩ (50/50, −)' : '|+⟩ (50/50, +)');
+      const stateLabel = p1 === 0
+        ? tr('|0⟩ (покой)', '|0⟩ (ground)')
+        : p1 === 1
+          ? tr('|1⟩ (возбуждён)', '|1⟩ (excited)')
+          : (phaseNeg ? '|−⟩ (50/50, −)' : '|+⟩ (50/50, +)');
       badge.textContent = stateLabel;
       clear(svg);
 
-      // Левая часть: LC-контур (C + переход Джозефсона)
       el('rect', { x: 14, y: 20, width: 122, height: 100, rx: 6, fill: '#eef4f0', stroke: '#9eb3a8' }, svg);
-      // Верхний и нижний провода
       el('line', { x1: 36, y1: 42, x2: 114, y2: 42, stroke: '#1a2620', 'stroke-width': 2 }, svg);
       el('line', { x1: 36, y1: 98, x2: 114, y2: 98, stroke: '#1a2620', 'stroke-width': 2 }, svg);
-      // Конденсатор C
       el('line', { x1: 36, y1: 42, x2: 36, y2: 64, stroke: '#1a2620', 'stroke-width': 2 }, svg);
       el('line', { x1: 24, y1: 64, x2: 48, y2: 64, stroke: '#2b6cb0', 'stroke-width': 3 }, svg);
       el('line', { x1: 24, y1: 76, x2: 48, y2: 76, stroke: '#2b6cb0', 'stroke-width': 3 }, svg);
       el('line', { x1: 36, y1: 76, x2: 36, y2: 98, stroke: '#1a2620', 'stroke-width': 2 }, svg);
       const ct = el('text', { x: 54, y: 74, 'font-size': 11, 'font-weight': 700, fill: '#2b6cb0' }, svg);
       ct.textContent = 'C';
-      // Переход Джозефсона (крестик)
       el('line', { x1: 114, y1: 42, x2: 114, y2: 62, stroke: '#1a2620', 'stroke-width': 2 }, svg);
       el('line', { x1: 106, y1: 62, x2: 122, y2: 78, stroke: '#c84b31', 'stroke-width': 2.6 }, svg);
       el('line', { x1: 122, y1: 62, x2: 106, y2: 78, stroke: '#c84b31', 'stroke-width': 2.6 }, svg);
@@ -3538,24 +4010,19 @@ window.QuantumCanvas = {
       const jt = el('text', { x: 93, y: 74, 'text-anchor': 'end', 'font-size': 9.5, 'font-weight': 700, fill: '#c84b31' }, svg);
       jt.textContent = 'JJ';
       const sub = el('text', { x: 75, y: 114, 'text-anchor': 'middle', 'font-size': 9.5, fill: '#52665c' }, svg);
-      sub.textContent = 'T ≈ −273,14 °C';
+      sub.textContent = tr('T ≈ −273,14 °C', 'T ≈ −273.14 °C');
 
-      // Правая часть: неэквидистантная энергетическая яма
       el('path', { d: 'M 156 18 Q 236 146 306 18', fill: 'none', stroke: '#2e5a44', 'stroke-width': 2 }, svg);
-      // Уровень |2⟩ (выше и ближе)
       el('line', { x1: 178, y1: 36, x2: 284, y2: 36, stroke: '#b5c7be', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }, svg);
       const t2 = el('text', { x: 288, y: 40, 'font-size': 10, fill: '#8da398' }, svg);
       t2.textContent = '|2⟩';
-      // Уровень |1⟩
       el('line', { x1: 192, y1: 72, x2: 270, y2: 72, stroke: p1 > 0 ? '#c84b31' : '#8da398', 'stroke-width': p1 > 0 ? 3 : 1.8 }, svg);
       const t1 = el('text', { x: 275, y: 76, 'font-size': 11, 'font-weight': 700, fill: p1 > 0 ? '#c84b31' : '#52665c' }, svg);
       t1.textContent = '|1⟩';
-      // Уровень |0⟩
       el('line', { x1: 204, y1: 108, x2: 258, y2: 108, stroke: p1 < 1 ? '#2e5a44' : '#8da398', 'stroke-width': p1 < 1 ? 3 : 1.8 }, svg);
       const t0 = el('text', { x: 263, y: 112, 'font-size': 11, 'font-weight': 700, fill: p1 < 1 ? '#2e5a44' : '#52665c' }, svg);
       t0.textContent = '|0⟩';
 
-      // Шары населённости
       if (p1 < 1) {
         el('circle', { cx: 231, cy: 108, r: p1 === 0 ? 7 : 5, fill: '#2e5a44' }, svg);
       }
@@ -3569,9 +4036,12 @@ window.QuantumCanvas = {
       const p0Pct = Math.round((1 - p1) * 100);
       const p1Pct = Math.round(p1 * 100);
       const phaseText = p1 === 0
-        ? 'ветка |1⟩ пуста (сдвиг Z не виден)'
-        : (phaseNeg ? '− (инвертирован)' : '+');
-      readout.textContent = `|0⟩: ${p0Pct}% · |1⟩: ${p1Pct}% · Знак ветки |1⟩: ${phaseText}`;
+        ? tr('ветка |1⟩ пуста (сдвиг Z не виден)', '|1⟩ branch is empty (Z shift invisible)')
+        : (phaseNeg ? tr('− (инвертирован)', '− (flipped)') : '+');
+      readout.textContent = tr(
+        `|0⟩: ${p0Pct}% · |1⟩: ${p1Pct}% · Знак ветки |1⟩: ${phaseText}`,
+        `|0⟩: ${p0Pct}% · |1⟩: ${p1Pct}% · |1⟩ branch sign: ${phaseText}`
+      );
     }
 
     btns.forEach((b) => {
@@ -3591,6 +4061,7 @@ window.QuantumCanvas = {
         render();
       });
     });
+    registerRefresh(render);
     render();
   })();
 
@@ -3617,14 +4088,13 @@ window.QuantumCanvas = {
 
       let label = '+ψ';
       if (ph % 720 === 0) label = '+ψ';
-      else if (ph === 360) label = '−ψ (противофаза)';
+      else if (ph === 360) label = tr('−ψ (противофаза)', '−ψ (anti-phase)');
       else if (ph === 180) label = '−iψ';
       else if (ph === 540) label = '+iψ';
       else label = `${spinSign < 0 ? '−' : ''}${Math.abs(spinSign).toFixed(2)} ${spinIm < 0 ? '−' : '+'} ${Math.abs(spinIm).toFixed(2)}i`;
       badge.textContent = label;
 
       clear(svg);
-      // Лево: сфера Блоха
       const cx = 68, cy = 66, r = 46;
       el('circle', { cx, cy, r, fill: '#f2f7f4', stroke: '#2e5a44', 'stroke-width': 1.5 }, svg);
       el('ellipse', { cx, cy, rx: r, ry: r * 0.28, fill: 'none', stroke: 'rgba(46,90,68,0.35)', 'stroke-dasharray': '3 3' }, svg);
@@ -3637,7 +4107,6 @@ window.QuantumCanvas = {
       const l1 = el('text', { x: cx, y: cy + r + 13, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#1a2620' }, svg);
       l1.textContent = '|1⟩';
 
-      // Право: волна спинора (половина угла!)
       el('line', { x1: 144, y1: 66, x2: 306, y2: 66, stroke: '#b5c7be', 'stroke-width': 1 }, svg);
       let refD = '';
       let curD = '';
@@ -3652,14 +4121,18 @@ window.QuantumCanvas = {
       el('path', { d: refD, fill: 'none', stroke: '#9eb3a8', 'stroke-dasharray': '3 3', 'stroke-width': 1.4 }, svg);
       el('path', { d: curD, fill: 'none', stroke: '#c84b31', 'stroke-width': 2.2 }, svg);
       const wl = el('text', { x: 225, y: 20, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#52665c' }, svg);
-      wl.textContent = 'Волна спинора (сдвиг φ / 2)';
+      wl.textContent = tr('Волна спинора (сдвиг φ / 2)', 'Spinor wave (shift φ / 2)');
 
       const p0 = Math.round(Math.cos(thRad / 2) ** 2 * 100);
-      readout.textContent = `Энергия: |0⟩ = ${p0}%, |1⟩ = ${100 - p0}% · Поворот ${ph}° → фаза спинора ${ph / 2}° (${label}).`;
+      readout.textContent = tr(
+        `Энергия: |0⟩ = ${p0}%, |1⟩ = ${100 - p0}% · Поворот ${ph}° → фаза спинора ${ph / 2}° (${label}).`,
+        `Energy: |0⟩ = ${p0}%, |1⟩ = ${100 - p0}% · Turn ${ph}° → spinor phase ${ph / 2}° (${label}).`
+      );
     }
 
     sTheta.addEventListener('input', render);
     sPhi.addEventListener('input', render);
+    registerRefresh(render);
     render();
   })();
 
@@ -3676,24 +4149,41 @@ window.QuantumCanvas = {
 
     function getAmps() {
       const r = 1 / Math.SQRT2;
-      if (step === 0) return [1, 0, 'Старт на «земле» |0⟩: вся амплитуда в первом канале.'];
-      if (step === 1) return [r, r, 'Первый H: стираем адресность — оба канала равны +0.71 (50/50).'];
+      if (step === 0) return [1, 0, tr(
+        'Старт на «земле» |0⟩: вся амплитуда в первом канале.',
+        'Start on “ground” |0⟩: all amplitude is in the first channel.'
+      )];
+      if (step === 1) return [r, r, tr(
+        'Первый H: стираем адресность — оба канала равны +0.71 (50/50).',
+        'First H: erases address — both channels equal +0.71 (50/50).'
+      )];
       if (step === 2) {
         return useZ
-          ? [r, -r, 'Гейт Z сработал: канал |1⟩ перевёрнут в −0.71 (противофаза).']
-          : [r, r, 'Гейт Z выключен: обе ветки остаются в фазе (+0.71 и +0.71).'];
+          ? [r, -r, tr(
+            'Гейт Z сработал: канал |1⟩ перевёрнут в −0.71 (противофаза).',
+            'Z gate fired: channel |1⟩ flips to −0.71 (anti-phase).'
+          )]
+          : [r, r, tr(
+            'Гейт Z выключен: обе ветки остаются в фазе (+0.71 и +0.71).',
+            'Z gate off: both branches stay in phase (+0.71 and +0.71).'
+          )];
       }
       return useZ
-        ? [0, 1, 'Второй H (интерференция): канал |0⟩ погашен в ноль, 100% собралось в |1⟩!']
-        : [1, 0, 'Второй H (интерференция): волны сложились обратно в |0⟩ (100%).'];
+        ? [0, 1, tr(
+          'Второй H (интерференция): канал |0⟩ погашен в ноль, 100% собралось в |1⟩!',
+          'Second H (interference): |0⟩ cancels to zero, 100% gathers in |1⟩!'
+        )]
+        : [1, 0, tr(
+          'Второй H (интерференция): волны сложились обратно в |0⟩ (100%).',
+          'Second H (interference): waves recombine back into |0⟩ (100%).'
+        )];
     }
 
     function render() {
-      badge.textContent = useZ ? 'Z включён' : 'Z выключен';
+      badge.textContent = useZ ? tr('Z включён', 'Z on') : tr('Z выключен', 'Z off');
       const [a0, a1, msg] = getAmps();
       clear(svg);
 
-      // Нулевая ось
       el('line', { x1: 28, y1: 68, x2: 292, y2: 68, stroke: '#1a2620', 'stroke-width': 1.4 }, svg);
       const drawBar = (cx, val, label) => {
         const h = Math.abs(val) * 46;
@@ -3736,20 +4226,21 @@ window.QuantumCanvas = {
         render();
       });
     });
+    registerRefresh(render);
     render();
   })();
 
   /* ---- 8. Мини-диффузор Гровера (такты 0–7) ---- */
   (() => {
     const steps = [
-      { a: [1, 0, 0, 0], note: 'Такт 0 (|00⟩): вся энергия на «земле», адрес 00 = 100%.' },
-      { a: [0.5, 0.5, 0.5, 0.5], note: 'Такт 1 (H⊗H): переход в спектр — у всех 4 пар равная амплитуда +0.50 (по 25%).' },
-      { a: [0.5, 0.5, 0.5, -0.5], note: 'Такт 2 (CZ — оракул): вероятности те же, но |11⟩ перевёрнуто в −0.50 (противофаза).' },
-      { a: [0.5, 0.5, 0.5, -0.5], note: 'Такт 3 (H⊗H, вход в диффузор): подготовка отражения.' },
-      { a: [-0.5, 0.5, 0.5, 0.5], note: 'Такт 4 (X⊗X): перестановка пар — знак «−» переходит на |00⟩.' },
-      { a: [-0.5, 0.5, 0.5, -0.5], note: 'Такт 5 (CZ): инверсия |11⟩, подготовка к выходу.' },
-      { a: [-0.5, 0.5, 0.5, -0.5], note: 'Такт 6 (X⊗X): возврат пар обратно.' },
-      { a: [0, 0, 0, -1], note: 'Такт 7 (H⊗H): лишние ветки погашены в 0.00, вся энергия (100%) в |11⟩!' }
+      { a: [1, 0, 0, 0], note: 'Такт 0 (|00⟩): вся энергия на «земле», адрес 00 = 100%.', noteEn: 'Step 0 (|00⟩): all energy sits on “ground”; address 00 = 100%.' },
+      { a: [0.5, 0.5, 0.5, 0.5], note: 'Такт 1 (H⊗H): переход в спектр — у всех 4 пар равная амплитуда +0.50 (по 25%).', noteEn: 'Step 1 (H⊗H): enter spectrum — all 4 pairs share +0.50 (25% each).' },
+      { a: [0.5, 0.5, 0.5, -0.5], note: 'Такт 2 (CZ — оракул): вероятности те же, но |11⟩ перевёрнуто в −0.50 (противофаза).', noteEn: 'Step 2 (CZ oracle): probabilities match, but |11⟩ flips to −0.50 (anti-phase).' },
+      { a: [0.5, 0.5, 0.5, -0.5], note: 'Такт 3 (H⊗H, вход в диффузор): подготовка отражения.', noteEn: 'Step 3 (H⊗H, enter diffuser): preparing the reflection.' },
+      { a: [-0.5, 0.5, 0.5, 0.5], note: 'Такт 4 (X⊗X): перестановка пар — знак «−» переходит на |00⟩.', noteEn: 'Step 4 (X⊗X): swap pairs — the “−” sign moves onto |00⟩.' },
+      { a: [-0.5, 0.5, 0.5, -0.5], note: 'Такт 5 (CZ): инверсия |11⟩, подготовка к выходу.', noteEn: 'Step 5 (CZ): flip |11⟩ sign, preparing exit.' },
+      { a: [-0.5, 0.5, 0.5, -0.5], note: 'Такт 6 (X⊗X): возврат пар обратно.', noteEn: 'Step 6 (X⊗X): swap pairs back.' },
+      { a: [0, 0, 0, -1], note: 'Такт 7 (H⊗H): лишние ветки погашены в 0.00, вся энергия (100%) в |11⟩!', noteEn: 'Step 7 (H⊗H): wrong branches cancel to 0.00; 100% gathers in |11⟩!' }
     ];
 
     const slider = document.getElementById('gGrSlider');
@@ -3763,15 +4254,18 @@ window.QuantumCanvas = {
 
     function render() {
       const idx = Number(slider.value);
-      const { a, note } = steps[idx];
+      const { a, note, noteEn } = steps[idx];
       const mean = a.reduce((s, v) => s + v, 0) / 4;
-      badge.textContent = `Такт ${idx} / 7`;
+      badge.textContent = tr(`Такт ${idx} / 7`, `Step ${idx} / 7`);
       prev.disabled = idx <= 0;
       next.disabled = idx >= 7;
 
       const meanPct = 50 - mean * 44;
       meanEl.style.top = `${meanPct}%`;
-      meanLbl.textContent = `ср. ${mean < 0 ? '−' : '+'}${Math.abs(mean).toFixed(2)}`;
+      meanLbl.textContent = tr(
+        `ср. ${mean < 0 ? '−' : '+'}${Math.abs(mean).toFixed(2)}`,
+        `avg ${mean < 0 ? '−' : '+'}${Math.abs(mean).toFixed(2)}`
+      );
 
       a.forEach((v, i) => {
         const bar = document.getElementById(`gBar${i}`);
@@ -3790,7 +4284,7 @@ window.QuantumCanvas = {
         lbl.textContent = `${v < 0 ? '−' : (v > 0 ? '+' : '')}${Math.abs(v).toFixed(2)}`;
       });
 
-      readout.textContent = note;
+      readout.textContent = tr(note, noteEn);
     }
 
     slider.addEventListener('input', render);
@@ -3805,8 +4299,15 @@ window.QuantumCanvas = {
         window.openNotebookJump('grover', Number(slider.value));
       }
     });
+    registerRefresh(render);
     render();
   })();
+
+  if (window.QNI18N) {
+    window.QNI18N.onChange(() => {
+      refreshers.forEach((fn) => fn());
+    });
+  }
 })();
 </script>
 
