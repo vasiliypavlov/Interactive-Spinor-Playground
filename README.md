@@ -1,5 +1,7 @@
 # Interactive Spinor Playground: Table, Belt, and Bloch Sphere
 
+[![Interactive Demo](https://img.shields.io/badge/Interactive_Demo-Open_Web_App-blue?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vasiliypavlov.github.io/Interactive-Spinor-Playground/)
+
 This page combines a rotation table with two visualizations to make spinor topology tangible. You can explore how 360° rotations flip the sign and 720° restores it.
 
 - **Rotation Table**: Click any cell to set the cumulative angle. The main diagonal shows angle doubling, while the anti-diagonal sums to 720° for untangling. In 3D mode, the table switches to quaternion composition for axes X, Y, and Z.
