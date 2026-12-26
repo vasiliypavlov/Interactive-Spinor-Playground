@@ -9,7 +9,6 @@
     --cover-bg: #2e5a44;
     --cover-dark: #1e3f2f;
     --paper-bg: #f6f8f5;
-    --grid-line: #dce7e1;
     --ink: #1a2620;
     --ink-muted: #52665c;
     --accent: #c84b31;
@@ -18,6 +17,10 @@
     --blue: #2b6cb0;
     --purple: #6b46c1;
     --gold: #d4a338;
+    --wire-label-w: 68px;
+    --wire-pad-x: 12px;
+    --slot-w: 36px;
+    --slot-gap: 12px;
   }
 
   * { box-sizing: border-box; }
@@ -32,6 +35,14 @@
     justify-content: center;
     align-items: flex-start;
     min-height: 100vh;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  td[role="button"]:focus-visible,
+  .gate-slot[role="button"]:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .notebook {
@@ -56,7 +67,6 @@
 
   .sheet {
     background-color: var(--paper-bg);
-    /* Клетчатый фон убран по просьбе пользователя */
     border: 2px solid var(--cover-dark);
     border-radius: 4px 12px 12px 4px;
     padding: 22px 24px 18px;
@@ -65,6 +75,7 @@
   /* ---- Верхний переключатель приложений ---- */
   .top-switch {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 16px;
     background: rgba(26, 38, 32, 0.08);
@@ -82,7 +93,7 @@
     font-weight: 600;
     color: var(--ink);
     cursor: pointer;
-    transition: 0.15s;
+    transition: background 0.15s, color 0.15s;
   }
 
   .top-switch button.active {
@@ -149,7 +160,7 @@
     font-weight: 600;
     color: var(--ink);
     cursor: pointer;
-    transition: 0.15s;
+    transition: background 0.15s, color 0.15s;
   }
 
   .modes button.active {
@@ -164,15 +175,12 @@
     align-items: start;
   }
 
-  @media (max-width: 780px) {
-    .workspace { grid-template-columns: 1fr; }
-  }
-
   .table-wrap {
     background: #ffffff;
     border: 1.5px solid var(--ink);
     border-radius: 6px;
     padding: 12px;
+    overflow-x: auto;
   }
 
   .table-wrap table {
@@ -188,7 +196,7 @@
     padding: 11px 6px;
     font-size: 0.95rem;
     position: relative;
-    transition: background 0.15s, transform 0.1s;
+    transition: background 0.15s;
   }
 
   .table-wrap th {
@@ -212,7 +220,7 @@
   }
 
   .table-wrap td.diag-anti {
-    box-shadow: inset 0 0 0 1.5px rgba(212, 163, 56, 0.55);
+    box-shadow: inset 0 0 0 1.5px rgba(212, 163, 56, 0.65);
   }
 
   .table-wrap td.selected {
@@ -223,8 +231,8 @@
 
   .legend {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    flex-direction: column;
+    gap: 5px;
     margin-top: 10px;
     font-size: 0.78rem;
     color: var(--ink-muted);
@@ -233,7 +241,7 @@
   .legend span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
 
   .dot {
@@ -241,6 +249,7 @@
     height: 10px;
     border-radius: 2px;
     display: inline-block;
+    flex-shrink: 0;
   }
 
   .viz-panel {
@@ -265,6 +274,7 @@
     background: #fbfdfc;
     padding: 6px;
     text-align: center;
+    min-width: 0;
   }
 
   .canvas-title {
@@ -277,7 +287,7 @@
 
   #spinorApp canvas {
     width: 100%;
-    height: 165px;
+    height: 175px;
     display: block;
   }
 
@@ -290,10 +300,13 @@
 
   .slider-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 6px;
     font-size: 0.85rem;
     font-weight: 600;
     margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
   }
 
   input[type="range"] {
@@ -302,9 +315,14 @@
     cursor: pointer;
   }
 
+  input[type="range"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   .status-line {
     font-size: 0.85rem;
-    line-height: 1.4;
+    line-height: 1.45;
     padding: 8px 10px;
     background: var(--accent-soft);
     border-left: 3px solid var(--accent);
@@ -321,7 +339,7 @@
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.15s;
+    transition: background 0.15s;
   }
 
   .btn-untangle:hover:not(:disabled) {
@@ -330,7 +348,7 @@
 
   .btn-untangle.locked {
     background: #e9ecea;
-    color: #677870;
+    color: #55665e;
     border-color: #b7c4bd;
     cursor: not-allowed;
   }
@@ -374,13 +392,18 @@
     padding: 5px 9px;
     border-radius: 5px;
     cursor: pointer;
-    transition: 0.12s;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
   }
 
-  button.gate-btn:hover {
+  button.gate-btn:hover:not(:disabled) {
     background: var(--cover-bg);
     color: #fff;
     border-color: var(--cover-dark);
+  }
+
+  button.gate-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
   }
 
   button.gate-btn.cnot {
@@ -388,7 +411,7 @@
     color: var(--blue);
   }
 
-  button.gate-btn.cnot:hover {
+  button.gate-btn.cnot:hover:not(:disabled) {
     background: var(--blue);
     color: #fff;
   }
@@ -398,7 +421,7 @@
     color: var(--purple);
   }
 
-  button.gate-btn.cz:hover {
+  button.gate-btn.cz:hover:not(:disabled) {
     background: var(--purple);
     color: #fff;
   }
@@ -412,6 +435,7 @@
     padding: 5px 9px;
     border-radius: 5px;
     cursor: pointer;
+    transition: background 0.12s;
   }
 
   button.preset-btn:hover {
@@ -437,11 +461,20 @@
     padding: 5px 10px;
     border-radius: 5px;
     cursor: pointer;
+    transition: background 0.12s, color 0.12s;
   }
 
   button.clear-btn:hover {
     background: var(--accent);
     color: #fff;
+  }
+
+  .circuit-limit-note {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: -6px 0 12px;
+    min-height: 1.1em;
   }
 
   /* Квантовая схема и пошаговый ползунок */
@@ -468,25 +501,55 @@
   .step-scrubber {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: #eef4f0;
     border: 1px solid #c5d4cc;
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 5px;
     color: var(--ink);
     font-weight: 600;
     font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .step-scrubber input[type="range"] {
-    width: 130px;
+    width: 120px;
     accent-color: var(--cover-bg);
     cursor: pointer;
   }
 
+  .step-nav-btn {
+    border: 1px solid #9eb3a8;
+    background: #fff;
+    color: var(--ink);
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .step-nav-btn:hover:not(:disabled) {
+    background: var(--cover-bg);
+    color: #fff;
+    border-color: var(--cover-dark);
+  }
+
+  .step-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
   .circuit-grid {
     position: relative;
-    min-width: 520px;
+    width: max-content;
+    min-width: 100%;
     padding: 6px 0;
   }
 
@@ -498,9 +561,9 @@
   }
 
   .wire-label {
-    width: 68px;
+    width: var(--wire-label-w);
     font-weight: 700;
-    font-family: monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.95rem;
     flex-shrink: 0;
   }
@@ -512,13 +575,15 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 12px;
+    gap: var(--slot-gap);
+    padding: 0 var(--wire-pad-x);
+    min-width: 120px;
   }
 
   .gate-slot {
-    width: 36px;
-    height: 36px;
+    width: var(--slot-w);
+    height: var(--slot-w);
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -603,16 +668,27 @@
   .connector-line.cnot { background: var(--blue); }
   .connector-line.cz { background: var(--purple); }
 
-  /* Маркер текущего такта на проводах */
   .step-cursor {
     position: absolute;
     top: 2px;
     bottom: 2px;
     width: 2px;
+    transform: translateX(-50%);
     background: var(--accent);
     pointer-events: none;
     z-index: 3;
     transition: left 0.12s ease;
+  }
+
+  .step-note {
+    margin-top: 8px;
+    font-size: 0.79rem;
+    color: var(--ink-muted);
+    min-height: 1.2em;
+  }
+
+  .step-note strong {
+    color: var(--ink);
   }
 
   .bottom-grid {
@@ -621,15 +697,12 @@
     gap: 18px;
   }
 
-  @media (max-width: 780px) {
-    .bottom-grid { grid-template-columns: 1fr; }
-  }
-
   .panel {
     background: rgba(255, 255, 255, 0.88);
     border: 1.5px solid var(--ink);
     border-radius: 6px;
     padding: 14px;
+    min-width: 0;
   }
 
   .panel-title {
@@ -639,8 +712,11 @@
     color: var(--ink-muted);
     margin-bottom: 10px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
   }
 
   .spheres-row {
@@ -655,11 +731,12 @@
     background: #fbfdfc;
     padding: 6px;
     text-align: center;
+    min-width: 0;
   }
 
   #twoQubitApp canvas {
     width: 100%;
-    height: 155px;
+    height: 165px;
     display: block;
   }
 
@@ -668,7 +745,7 @@
     padding: 8px 10px;
     border-radius: 5px;
     font-size: 0.83rem;
-    line-height: 1.35;
+    line-height: 1.4;
     border-left: 3.5px solid var(--cover-bg);
     background: rgba(46, 90, 68, 0.1);
   }
@@ -679,8 +756,8 @@
   }
 
   .state-formula {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 0.95rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.94rem;
     font-weight: 700;
     background: #eef4f0;
     padding: 8px 10px;
@@ -694,6 +771,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .basis-table th, .basis-table td {
@@ -706,33 +784,179 @@
     background: #e6efe9;
     color: var(--cover-dark);
   }
+
+  .prob-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .prob-bar-track {
+    flex: 1;
+    min-width: 48px;
+    height: 8px;
+    border-radius: 4px;
+    background: #e6efe9;
+    overflow: hidden;
+  }
+
+  .prob-bar-fill {
+    height: 100%;
+    background: var(--cover-bg);
+    transition: width 0.15s ease;
+  }
+
+  .prob-text {
+    min-width: 38px;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  /* ---- Компактные пояснения для новичков ---- */
+  .intro-note {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    margin: -6px 0 14px;
+    max-width: 82ch;
+  }
+
+  .intro-note strong {
+    color: var(--ink);
+  }
+
+  .canvas-hint {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    line-height: 1.38;
+    color: var(--ink-muted);
+    text-align: left;
+  }
+
+  .panel-hint {
+    margin: -4px 0 10px;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    color: var(--ink-muted);
+  }
+
+  .panel-hint strong {
+    color: var(--ink);
+  }
+
+  .guide-drawer {
+    margin: -4px 0 14px;
+    border: 1px solid #c5d4cc;
+    border-radius: 6px;
+    background: #eef4f0;
+    padding: 7px 12px;
+    font-size: 0.81rem;
+    color: var(--ink-muted);
+  }
+
+  .guide-drawer summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--cover-dark);
+    user-select: none;
+  }
+
+  .guide-drawer summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  .guide-list {
+    margin: 8px 0 2px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px 14px;
+    line-height: 1.4;
+  }
+
+  .guide-list strong {
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  .next-steps {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #d5e0da;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .next-steps strong {
+    color: var(--ink);
+  }
+
+  .next-steps a {
+    color: var(--cover-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .next-steps a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 780px) {
+    .workspace,
+    .bottom-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .notebook { padding: 10px 10px 10px 16px; border-radius: 6px 12px 12px 6px; }
+    .notebook::before { left: 6px; }
+    .sheet { padding: 14px 12px 12px; }
+    h1 { font-size: 1.05rem; }
+    .canvases { grid-template-columns: 1fr; }
+    .spheres-row { grid-template-columns: 1fr 1fr; }
+    #spinorApp canvas { height: 170px; }
+    #twoQubitApp canvas { height: 145px; }
+    .step-scrubber input[type="range"] { width: 90px; }
+  }
 </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
 <div class="notebook">
   <div class="sheet">
 
     <!-- Верхний переключатель -->
-    <div class="top-switch">
-      <button id="btnSpinor" class="active">Спинор (1 кубит)</button>
-      <button id="btnTwoQubit">Два кубита</button>
+    <div class="top-switch" role="tablist" aria-label="Раздел тетради">
+      <button type="button" id="btnSpinor" class="active" role="tab" aria-selected="true" aria-controls="spinorApp">Спинор (1 кубит)</button>
+      <button type="button" id="btnTwoQubit" role="tab" aria-selected="false" aria-controls="twoQubitApp">Два кубита</button>
     </div>
 
     <!-- ============================================================
          ПРИЛОЖЕНИЕ 1: СПИНОР
     ============================================================ -->
-    <div id="spinorApp">
+    <div id="spinorApp" role="tabpanel" aria-labelledby="btnSpinor">
       <header>
         <div>
           <h1>Таблица квантовых поворотов спинора (s = ½)</h1>
-          <div class="subtitle">Композиция вращений и топология ремня Дирака</div>
+          <div class="subtitle">Композиция вращений SU(2) и топология ремня Дирака</div>
         </div>
-        <div class="modes">
-          <button id="btnModeAxis" class="active">Одна ось (0°–720°)</button>
-          <button id="btnMode3D">3D-оси (X, Y, Z)</button>
+        <div class="modes" role="group" aria-label="Режим таблицы">
+          <button type="button" id="btnModeAxis" class="active" aria-pressed="true">Одна ось (0°–720°)</button>
+          <button type="button" id="btnMode3D" aria-pressed="false">3D-оси (X, Y, Z)</button>
         </div>
       </header>
+
+      <p class="intro-note">
+        Обычная стрелка возвращается в исходное положение после поворота на 360°. Квантовая частица со спином ½ (например, электрон) — нет: после полного оборота меняется знак её состояния (<strong>−ψ</strong>), и лишь после <strong>720°</strong> (двух оборотов) она возвращается полностью.
+      </p>
 
       <div class="workspace">
         <!-- Левая колонка: Таблица -->
@@ -746,30 +970,36 @@
           <div class="canvases">
             <div class="canvas-box">
               <div class="canvas-title">Ремень Дирака (3D)</div>
-              <canvas id="beltCanvas" width="260" height="190"></canvas>
+              <canvas id="beltCanvas" width="260" height="190" aria-label="Иллюстрация скручивания ремня Дирака"></canvas>
+              <div class="canvas-hint">Один оборот (360°) запутывает ленту намертво; два (720°) можно развязать, не вращая пряжку.</div>
             </div>
             <div class="canvas-box">
-              <div class="canvas-title">Фаза и сфера Блоха</div>
-              <canvas id="blochCanvas" width="200" height="190"></canvas>
+              <div class="canvas-title">Фаза спинора</div>
+              <canvas id="blochCanvas" width="200" height="190" aria-label="Диаграмма фазы спинора"></canvas>
+              <div class="canvas-hint">Стрелка проходит половину угла ремня: на 360° смотрит вниз (−ψ), на 720° снова вверх (+ψ).</div>
             </div>
           </div>
 
           <div class="slider-box" id="sliderContainer">
             <div class="slider-header">
-              <span>Суммарный угол поворота θ:</span>
-              <span id="angleReadout">0° → +1.00 ψ</span>
+              <label for="angleSlider">Суммарный угол поворота θ:</label>
+              <span id="angleReadout">0° → +ψ</span>
             </div>
             <input type="range" id="angleSlider" min="0" max="720" step="1" value="0">
           </div>
 
           <div class="status-line" id="statusText">
-            Исходное состояние <strong>+ψ</strong>. Ремень не скручен.
+            Исходное состояние <strong>+ψ</strong>. Ремень прямой, фаза 0°.
           </div>
 
-          <button class="btn-untangle" id="untangleBtn">
-            Анимация распутывания ремня
+          <button type="button" class="btn-untangle locked" id="untangleBtn" disabled>
+            Распутывание доступно при 720°
           </button>
         </div>
+      </div>
+
+      <div class="next-steps">
+        <strong>Куда дальше:</strong> разобравшись со знаком и фазой спинора, переходи к вкладке «Два кубита», а затем — к визуальным пазлам <strong>Quantum Odyssey</strong> и конструктору схем <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a>.
       </div>
 
       <footer>
@@ -785,7 +1015,7 @@
     <!-- ============================================================
          ПРИЛОЖЕНИЕ 2: ДВА КУБИТА
     ============================================================ -->
-    <div id="twoQubitApp" style="display:none;">
+    <div id="twoQubitApp" role="tabpanel" aria-labelledby="btnTwoQubit" style="display:none;">
       <header>
         <div>
           <h1>Тетрадь двух кубитов: Гейты, запутанность и поиск Гровера</h1>
@@ -793,44 +1023,65 @@
         </div>
       </header>
 
+      <p class="intro-note">
+        Один кубит хранит комбинацию <strong>|0⟩</strong> и <strong>|1⟩</strong>, два — сразу все <strong>4 пары</strong> (|00⟩, |01⟩, |10⟩, |11⟩). Гейты — это простые шаги, которые перераспределяют веса (<strong>амплитуды</strong>) и знаки (+ / −) между ними.
+      </p>
+
       <!-- Панель добавления гейтов -->
       <div class="controls-bar">
         <div class="btn-group">
           <span class="group-label">q₀:</span>
-          <button class="gate-btn" title="Адамар (H): создаёт суперпозицию" onclick="addSingleGate('H', 0)">H</button>
-          <button class="gate-btn" title="Паули-X (NOT): инвертирует бит" onclick="addSingleGate('X', 0)">X</button>
-          <button class="gate-btn" title="Паули-Z: сдвигает фазу |1⟩ на π" onclick="addSingleGate('Z', 0)">Z</button>
+          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="0" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние">H</button>
+          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="0" title="Паули-X (НЕ): меняет 0 и 1 местами">X</button>
+          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="0" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩">Z</button>
           <span class="group-label" style="margin-left:6px;">q₁:</span>
-          <button class="gate-btn" title="Адамар (H): создаёт суперпозицию" onclick="addSingleGate('H', 1)">H</button>
-          <button class="gate-btn" title="Паули-X (NOT): инвертирует бит" onclick="addSingleGate('X', 1)">X</button>
-          <button class="gate-btn" title="Паули-Z: сдвигает фазу |1⟩ на π" onclick="addSingleGate('Z', 1)">Z</button>
+          <button type="button" class="gate-btn" data-single-gate="H" data-qubit="1" title="Адамар (H): делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние">H</button>
+          <button type="button" class="gate-btn" data-single-gate="X" data-qubit="1" title="Паули-X (НЕ): меняет 0 и 1 местами">X</button>
+          <button type="button" class="gate-btn" data-single-gate="Z" data-qubit="1" title="Паули-Z: меняет знак (+ на −) только у ветки |1⟩">Z</button>
           <span class="group-label" style="margin-left:6px;">2Q:</span>
-          <button class="gate-btn cnot" title="CNOT (q₀ → q₁): управляемое НЕ" onclick="addTwoQubitGate('CNOT')">CNOT</button>
-          <button class="gate-btn cz" title="CZ: инвертирует фазу |11⟩" onclick="addTwoQubitGate('CZ')">CZ</button>
+          <button type="button" class="gate-btn cnot" data-two-gate="CNOT" title="CNOT (q₀ → q₁): переворачивает q₁, только если q₀ = 1">CNOT</button>
+          <button type="button" class="gate-btn cz" data-two-gate="CZ" title="CZ: меняет знак (+ на −) только у пары |11⟩">CZ</button>
         </div>
 
         <div class="btn-group">
           <span class="group-label">Примеры:</span>
-          <button class="preset-btn" title="Загрузить состояние Белла |Φ⁺⟩" onclick="loadPreset('Phi+')">|Φ⁺⟩</button>
-          <button class="preset-btn" title="Загрузить состояние Белла |Φ⁻⟩" onclick="loadPreset('Phi-')">|Φ⁻⟩</button>
-          <button class="preset-btn" title="Загрузить состояние Белла |Ψ⁺⟩" onclick="loadPreset('Psi+')">|Ψ⁺⟩</button>
-          <button class="preset-btn" title="Загрузить состояние Белла |Ψ⁻⟩" onclick="loadPreset('Psi-')">|Ψ⁻⟩</button>
-          <button class="preset-btn grover" title="Пресет Гровера: поиск |11⟩ за 7 тактов" onclick="loadPreset('Grover11')">Гровер |11⟩</button>
-          <button class="clear-btn" title="Сбросить схему в |00⟩" onclick="resetCircuit()">Сброс</button>
+          <button type="button" class="preset-btn" data-preset="Phi+" title="Загрузить состояние Белла |Φ⁺⟩">|Φ⁺⟩</button>
+          <button type="button" class="preset-btn" data-preset="Phi-" title="Загрузить состояние Белла |Φ⁻⟩">|Φ⁻⟩</button>
+          <button type="button" class="preset-btn" data-preset="Psi+" title="Загрузить состояние Белла |Ψ⁺⟩">|Ψ⁺⟩</button>
+          <button type="button" class="preset-btn" data-preset="Psi-" title="Загрузить состояние Белла |Ψ⁻⟩">|Ψ⁻⟩</button>
+          <button type="button" class="preset-btn grover" data-preset="Grover11" title="Пресет Гровера: поиск |11⟩ за 7 тактов">Гровер |11⟩</button>
+          <button type="button" class="clear-btn" id="resetCircuitBtn" title="Сбросить схему в |00⟩">Сброс</button>
         </div>
       </div>
+
+      <details class="guide-drawer">
+        <summary>Шпаргалка по гейтам и примеру «Гровер |11⟩»</summary>
+        <ul class="guide-list">
+          <li><strong>H</strong> — «монетка»: делит 0 и 1 поровну (50/50); повторный H возвращает исходное состояние.</li>
+          <li><strong>X</strong> — обычное «НЕ»: меняет 0 и 1 местами.</li>
+          <li><strong>Z</strong> — переворачивает знак (+ на −) только у ветки |1⟩, влияя на следующий шаг.</li>
+          <li><strong>CNOT</strong> — связывает кубиты: переворачивает q₁, только если q₀ = 1.</li>
+          <li><strong>CZ</strong> — меняет знак (+ на −) только у пары |11⟩.</li>
+          <li><strong>Гровер |11⟩</strong> — пролистай такты 0→7: H раздаёт по 25% всем 4 парам, CZ помечает |11⟩ минусом, а остальные шаги усиливают его до 100%.</li>
+        </ul>
+      </details>
+
+      <div class="circuit-limit-note" id="limitNote" aria-live="polite"></div>
 
       <!-- Квантовая схема -->
       <div class="circuit-box">
         <div class="circuit-header">
-          <span>Квантовая схема (клик по гейту удаляет его)</span>
+          <span>Квантовая схема (клик или Enter по гейту удаляет его)</span>
           <div class="step-scrubber">
             <span>Такт:</span>
-            <input type="range" id="stepSlider" min="0" max="0" step="1" value="0">
+            <button type="button" class="step-nav-btn" id="stepPrevBtn" aria-label="Предыдущий такт">‹</button>
+            <input type="range" id="stepSlider" min="0" max="0" step="1" value="0" aria-label="Выбор такта схемы">
+            <button type="button" class="step-nav-btn" id="stepNextBtn" aria-label="Следующий такт">›</button>
             <span id="stepReadout">0 / 0</span>
           </div>
         </div>
         <div class="circuit-grid" id="circuitGrid"></div>
+        <div class="step-note" id="stepNote"></div>
       </div>
 
       <!-- Нижняя сетка: 2 сферы Блоха + Вектор состояний -->
@@ -840,14 +1091,17 @@
             <span>Индивидуальные сферы Блоха</span>
             <span id="entanglePct">Запутанность: 0%</span>
           </div>
+          <p class="panel-hint">
+            Пока кубиты независимы, стрелки лежат на поверхности шаров. При запутанности (например, на примерах |Φ⁺⟩…|Ψ⁻⟩) они сжимаются в центр: по отдельности исход случаен, но при измерении оба результата согласованы.
+          </p>
           <div class="spheres-row">
             <div class="sphere-card">
               <div class="canvas-title">Кубит q₀</div>
-              <canvas id="bloch0" width="180" height="155"></canvas>
+              <canvas id="bloch0" width="180" height="165" aria-label="Сфера Блоха кубита q0"></canvas>
             </div>
             <div class="sphere-card">
               <div class="canvas-title">Кубит q₁</div>
-              <canvas id="bloch1" width="180" height="155"></canvas>
+              <canvas id="bloch1" width="180" height="165" aria-label="Сфера Блоха кубита q1"></canvas>
             </div>
           </div>
           <div class="entangle-badge" id="entangleInfo">
@@ -860,7 +1114,10 @@
             <span>Вектор состояния |ψ⟩ ∈ ℂ⁴</span>
             <span>Фаза и вероятность</span>
           </div>
-          <div class="state-formula" id="stateFormula">|ψ⟩ = +1.00 |00⟩</div>
+          <p class="panel-hint">
+            Запись <strong>|01⟩</strong> означает «q₀ = 0, q₁ = 1». Число перед ней — <strong>амплитуда</strong> (со знаком), а её квадрат <strong>|α|²</strong> — реальная вероятность увидеть этот исход при измерении.
+          </p>
+          <div class="state-formula" id="stateFormula">|ψ⟩ = 1.00 |00⟩</div>
           <table class="basis-table">
             <thead>
               <tr>
@@ -874,9 +1131,13 @@
         </div>
       </div>
 
+      <div class="next-steps">
+        <strong>Зачем это перед Quirk и Quantum Odyssey:</strong> в <a href="https://algassert.com/quirk" target="_blank" rel="noopener noreferrer">Quirk</a> ты будешь собирать такие же схемы из кубиков <strong>H / X / Z / CNOT</strong> и видеть комплексные амплитуды в реальном времени, а в <strong>Quantum Odyssey</strong> — решать те же перераспределения амплитуд и знаков как визуальные пазлы.
+      </div>
+
       <footer>
         <div>
-          <strong>Памятка:</strong> При запутанности Белла редуцированная матрица плотности ρ<sub>A</sub> = ½I — вектор сжимается в центр сферы.
+          <strong>Памятка:</strong> При максимальной запутанности редуцированная матрица плотности ρ<sub>A</sub> = ½I — вектор сжимается в центр сферы.
         </div>
         <div>
           <strong>Размерность пространства:</strong> 2² = 4 базисных состояния
@@ -888,39 +1149,63 @@
 </div>
 
 <!-- ============================================================
+     ОБЩИЙ ПОМОЩНИК HiDPI CANVAS
+============================================================ -->
+<script>
+window.QuantumCanvas = {
+  sync(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+};
+</script>
+
+<!-- ============================================================
      СКРИПТ 1: СПИНОР
 ============================================================ -->
 <script>
 (() => {
   const angles = [0, 180, 360, 540, 720];
 
+  // Rk(180°) = exp(-i π σk / 2) = -i σk
   const axes3D = [
-    { id: 'I',  label: 'I (0°)',    deg: 0,   axis: 'Z' },
-    { id: 'Rx', label: 'Rx (180°)', deg: 180, axis: 'X' },
-    { id: 'Ry', label: 'Ry (180°)', deg: 180, axis: 'Y' },
-    { id: 'Rz', label: 'Rz (180°)', deg: 180, axis: 'Z' }
+    { id: 'I',  label: 'I = 0° (тождественный)',    deg: 0,   axis: 'Z' },
+    { id: 'Rx', label: 'Rx(180°) = −iσx',           deg: 180, axis: 'X' },
+    { id: 'Ry', label: 'Ry(180°) = −iσy',           deg: 180, axis: 'Y' },
+    { id: 'Rz', label: 'Rz(180°) = −iσz',           deg: 180, axis: 'Z' }
   ];
 
+  // Точная алгебра произведений SU(2): R₁ · R₂ |ψ⟩ (сначала применяется R₂, затем R₁)
   const quatMul = {
-    'I,I':   { text: '+ψ',   deg: 0,   axis: 'Z', note: 'Тождественное преобразование.' },
-    'I,Rx':  { text: '−iRx', deg: 180, axis: 'X', note: 'Поворот на 180° вокруг оси X.' },
-    'I,Ry':  { text: '−iRy', deg: 180, axis: 'Y', note: 'Поворот на 180° вокруг оси Y.' },
-    'I,Rz':  { text: '−iRz', deg: 180, axis: 'Z', note: 'Поворот на 180° вокруг оси Z.' },
+    'I,I':   { text: '+ψ',    deg: 0,   axis: 'Z', note: 'Тождественное преобразование: спинор не изменился (+ψ).' },
+    'I,Rx':  { text: '−iσx',  deg: 180, axis: 'X', note: 'I · Rx = Rx(180°) = −iσx.' },
+    'I,Ry':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'I · Ry = Ry(180°) = −iσy.' },
+    'I,Rz':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'I · Rz = Rz(180°) = −iσz.' },
 
-    'Rx,I':  { text: '−iRx', deg: 180, axis: 'X', note: 'Поворот на 180° вокруг оси X.' },
-    'Rx,Rx': { text: '−ψ',   deg: 360, axis: 'X', note: '360° вокруг X: знак спинора сменился на −ψ (ремень закручен).' },
-    'Rx,Ry': { text: '−iRz', deg: 180, axis: 'Z', note: 'Композиция X затем Y даёт −iRz (сравни с Y затем X!).' },
-    'Rx,Rz': { text: '+iRy', deg: 540, axis: 'Y', note: 'Композиция X затем Z даёт +iRy.' },
+    'Rx,I':  { text: '−iσx',  deg: 180, axis: 'X', note: 'Rx · I = Rx(180°) = −iσx.' },
+    'Rx,Rx': { text: '−ψ',    deg: 360, axis: 'X', note: 'Rx² = (−iσx)² = −I: поворот на 360° вокруг X меняет знак спинора (−ψ).' },
+    'Rx,Ry': { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rx · Ry |ψ⟩ (сначала Ry, затем Rx) = −σxσy = −iσz = +Rz(180°).' },
+    'Rx,Rz': { text: '+iσy',  deg: 540, axis: 'Y', note: 'Rx · Rz |ψ⟩ (сначала Rz, затем Rx) = −σxσz = +iσy = −Ry(180°) = Ry(540°).' },
 
-    'Ry,I':  { text: '−iRy', deg: 180, axis: 'Y', note: 'Поворот на 180° вокруг оси Y.' },
-    'Ry,Rx': { text: '+iRz', deg: 540, axis: 'Z', note: 'Некоммутативность: Y затем X отличается знаком от X затем Y!' },
-    'Ry,Ry': { text: '−ψ',   deg: 360, axis: 'Y', note: '360° вокруг Y: знак спинора сменился на −ψ (ремень закручен).' },
-    'Ry,Rz': { text: '−iRx', deg: 180, axis: 'X', note: 'Композиция Y затем Z даёт −iRx.' },
+    'Ry,I':  { text: '−iσy',  deg: 180, axis: 'Y', note: 'Ry · I = Ry(180°) = −iσy.' },
+    'Ry,Rx': { text: '+iσz',  deg: 540, axis: 'Z', note: 'Некоммутативность: Ry · Rx |ψ⟩ (сначала Rx, затем Ry) = +iσz = Rz(540°), знак противоположен Rx · Ry!' },
+    'Ry,Ry': { text: '−ψ',    deg: 360, axis: 'Y', note: 'Ry² = (−iσy)² = −I: поворот на 360° вокруг Y меняет знак спинора (−ψ).' },
+    'Ry,Rz': { text: '−iσx',  deg: 180, axis: 'X', note: 'Ry · Rz |ψ⟩ (сначала Rz, затем Ry) = −σyσz = −iσx = +Rx(180°).' },
 
-    'Rz,I':  { text: '−iRz', deg: 180, axis: 'Z', note: 'Поворот на 180° вокруг оси Z.' },
-    'Rz,Rx': { text: '−iRy', deg: 180, axis: 'Y', note: 'Композиция Z затем X даёт −iRy.' },
-    'Rz,Ry': { text: '+iRx', deg: 540, axis: 'X', note: 'Композиция Z затем Y даёт +iRx.' },
-    'Rz,Rz': { text: '−ψ',   deg: 360, axis: 'Z', note: '360° вокруг Z: знак спинора сменился на −ψ (ремень закручен).' }
+    'Rz,I':  { text: '−iσz',  deg: 180, axis: 'Z', note: 'Rz · I = Rz(180°) = −iσz.' },
+    'Rz,Rx': { text: '−iσy',  deg: 180, axis: 'Y', note: 'Rz · Rx |ψ⟩ (сначала Rx, затем Rz) = −σzσx = −iσy = +Ry(180°).' },
+    'Rz,Ry': { text: '+iσx',  deg: 540, axis: 'X', note: 'Rz · Ry |ψ⟩ (сначала Ry, затем Rz) = −σzσy = +iσx = −Rx(180°) = Rx(540°).' },
+    'Rz,Rz': { text: '−ψ',    deg: 360, axis: 'Z', note: 'Rz² = (−iσz)² = −I: поворот на 360° вокруг Z меняет знак спинора (−ψ).' }
   };
 
   let mode = 'axis';
@@ -928,10 +1213,12 @@
   let currentAxis = 'Z';
   let selRow = 0;
   let selCol = 0;
-  let trail = [];
+  let arcStartDeg = 0;
   let untangleProgress = 0;
   let isUntangling = false;
+  let rafId = null;
 
+  const spinorApp       = document.getElementById('spinorApp');
   const tableEl         = document.getElementById('rotTable');
   const legendEl        = document.getElementById('tableLegend');
   const sliderEl        = document.getElementById('angleSlider');
@@ -940,120 +1227,208 @@
   const untangleBtn     = document.getElementById('untangleBtn');
   const sliderContainer = document.getElementById('sliderContainer');
   const beltCanvas      = document.getElementById('beltCanvas');
-  const beltCtx         = beltCanvas.getContext('2d');
   const blochCanvas     = document.getElementById('blochCanvas');
-  const blochCtx        = blochCanvas.getContext('2d');
+  const btnModeAxis     = document.getElementById('btnModeAxis');
+  const btnMode3D       = document.getElementById('btnMode3D');
+
+  function cleanNum(v) {
+    return Math.abs(v) < 0.005 ? 0 : v;
+  }
+
+  function fmtSigned(v) {
+    const c = cleanNum(v);
+    return (c < 0 ? '−' : '') + Math.abs(c).toFixed(2);
+  }
 
   function formatSpinorState(deg) {
     const mod = ((deg % 720) + 720) % 720;
-    if (mod === 0)   return '+ψ';
-    if (mod === 180) return '−iψ';
-    if (mod === 360) return '−ψ';
-    if (mod === 540) return '+iψ';
+    if (Math.abs(mod) < 1e-6 || Math.abs(mod - 720) < 1e-6) return '+ψ';
+    if (Math.abs(mod - 180) < 1e-6) return '−iψ';
+    if (Math.abs(mod - 360) < 1e-6) return '−ψ';
+    if (Math.abs(mod - 540) < 1e-6) return '+iψ';
 
     const rad = (deg * Math.PI) / 360;
-    const re  = Math.cos(rad).toFixed(2);
-    const im  = -Math.sin(rad);
-    const sign = im >= 0 ? '+' : '−';
-    return `${re} ${sign} ${Math.abs(im).toFixed(2)}i ψ`;
+    const re  = cleanNum(Math.cos(rad));
+    const im  = cleanNum(-Math.sin(rad));
+    const imSign = im >= 0 ? '+' : '−';
+    return `${fmtSigned(re)} ${imSign} ${Math.abs(im).toFixed(2)}i ψ`;
+  }
+
+  function setStatus(parts) {
+    statusText.textContent = '';
+    parts.forEach((p) => {
+      if (typeof p === 'string') {
+        statusText.appendChild(document.createTextNode(p));
+      } else {
+        const el = document.createElement(p.tag);
+        el.textContent = p.text;
+        statusText.appendChild(el);
+      }
+    });
+  }
+
+  function bindClickableCell(td, handler) {
+    td.setAttribute('role', 'button');
+    td.setAttribute('tabindex', '0');
+    td.addEventListener('click', handler);
+    td.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handler();
+      }
+    });
   }
 
   function buildTable() {
-    tableEl.innerHTML = '';
+    tableEl.textContent = '';
+    const tbody = document.createElement('tbody');
 
     if (mode === 'axis') {
       sliderContainer.style.display = 'block';
 
-      const thead = document.createElement('tr');
-      thead.innerHTML = `<th>θ₁ \\ θ₂</th>` + angles.map(a => `<th>${a}°</th>`).join('');
-      tableEl.appendChild(thead);
+      const headRow = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.textContent = 'θ₁ \\ θ₂';
+      headRow.appendChild(corner);
+      angles.forEach((a) => {
+        const th = document.createElement('th');
+        th.textContent = `${a}°`;
+        headRow.appendChild(th);
+      });
+      tbody.appendChild(headRow);
 
       angles.forEach((a1, r) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<th>${a1}°</th>`;
+        const rh = document.createElement('th');
+        rh.textContent = `${a1}°`;
+        tr.appendChild(rh);
 
         angles.forEach((a2, c) => {
           const td = document.createElement('td');
           const sum = a1 + a2;
           td.textContent = formatSpinorState(sum);
+          td.title = `${a1}° + ${a2}° = ${sum}°`;
 
           if (r === c) td.classList.add('diag-main');
           if (r + c === angles.length - 1) td.classList.add('diag-anti');
           if (r === selRow && c === selCol) td.classList.add('selected');
 
-          td.onclick = () => {
+          bindClickableCell(td, () => {
             selRow = r;
             selCol = c;
             const target = (sum % 720 === 0 && sum > 0) ? 720 : sum % 720;
-            setAngle(target, 'Z', true);
+            arcStartDeg = 0;
+            setAngle(target, 'Z', null);
             buildTable();
-          };
+          });
 
           tr.appendChild(td);
         });
 
-        tableEl.appendChild(tr);
+        tbody.appendChild(tr);
       });
 
       legendEl.innerHTML =
-        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: удвоение угла (только ±ψ)</span>` +
-        `<span><i class="dot" style="border:1.5px solid #d4a338"></i> Побочная диагональ: сумма 720° (распутывание)</span>`;
-
+        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: удвоение угла (только «чистые» ±ψ)</span>` +
+        `<span><i class="dot" style="border:1.5px solid #d4a338"></i> Золотая рамка (сумма 720°): открывает кнопку распутывания</span>` +
+        `<span>Выбери два поворота подряд (θ₁ и θ₂): ±iψ — промежуточная фаза на четверть круга.</span>`;
     } else {
       sliderContainer.style.display = 'none';
 
-      const thead = document.createElement('tr');
-      thead.innerHTML = `<th>R₁ · R₂</th>` + axes3D.map(a => `<th>${a.id}</th>`).join('');
-      tableEl.appendChild(thead);
+      const headRow = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.textContent = 'R₁ · R₂';
+      corner.title = 'Операторное произведение: сначала применяется R₂, затем R₁';
+      headRow.appendChild(corner);
+      axes3D.forEach((a) => {
+        const th = document.createElement('th');
+        th.textContent = a.id;
+        th.title = a.label;
+        headRow.appendChild(th);
+      });
+      tbody.appendChild(headRow);
 
       axes3D.forEach((rObj, r) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<th>${rObj.id}</th>`;
+        const rh = document.createElement('th');
+        rh.textContent = rObj.id;
+        rh.title = rObj.label;
+        tr.appendChild(rh);
 
         axes3D.forEach((cObj, c) => {
           const td = document.createElement('td');
           const cell = quatMul[`${rObj.id},${cObj.id}`];
           td.textContent = cell.text;
+          td.title = `${rObj.id} · ${cObj.id} = ${cell.text}`;
 
           if (r === c && r > 0) td.classList.add('diag-main');
           if (r === selRow && c === selCol) td.classList.add('selected');
 
-          td.onclick = () => {
+          bindClickableCell(td, () => {
             selRow = r;
             selCol = c;
-            trail = [0, cell.deg];
-            setAngle(cell.deg, cell.axis, false, cell.note);
+            arcStartDeg = 0;
+            setAngle(cell.deg, cell.axis, cell.note);
             buildTable();
-          };
+          });
 
           tr.appendChild(td);
         });
 
-        tableEl.appendChild(tr);
+        tbody.appendChild(tr);
       });
 
       legendEl.innerHTML =
         `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: 360° вокруг одной оси = −ψ</span>` +
-        `<span>Порядок поворотов важен: Rx·Ry ≠ Ry·Rx</span>`;
+        `<span>Каждый шаг — поворот на 180° вокруг оси X, Y или Z; σ — стандартное имя матрицы такого поворота.</span>` +
+        `<span>Сравни Rx·Ry и Ry·Rx: порядок важен (R₁·R₂ читается справа налево: сначала R₂, потом R₁).</span>`;
+    }
+
+    tableEl.appendChild(tbody);
+  }
+
+  function stopAnimation() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
   }
 
-  function setAngle(deg, axis = 'Z', fromSliderOrAxis = true, customNote = null) {
+  function renderVisuals() {
+    if (spinorApp.style.display === 'none') return;
+    drawBelt();
+    drawBloch();
+  }
+
+  function updateUntangleButton() {
+    const is720 = Math.abs(currentDeg - 720) <= 5;
+    const is360 = Math.abs(currentDeg - 360) <= 5;
+
+    if (is720) {
+      untangleBtn.disabled = false;
+      untangleBtn.classList.remove('locked');
+      untangleBtn.textContent = untangleProgress >= 1
+        ? 'Повторить анимацию распутывания (720°)'
+        : 'Анимация распутывания ремня (720°)';
+    } else if (is360) {
+      untangleBtn.disabled = true;
+      untangleBtn.classList.add('locked');
+      untangleBtn.textContent = 'При 360° ремень не распутать';
+    } else {
+      untangleBtn.disabled = true;
+      untangleBtn.classList.add('locked');
+      untangleBtn.textContent = 'Распутывание доступно при 720°';
+    }
+  }
+
+  function setAngle(deg, axis = 'Z', customNote = null) {
+    stopAnimation();
     isUntangling = false;
     untangleProgress = 0;
 
     currentDeg  = Math.max(0, Math.min(720, deg));
     currentAxis = axis;
     sliderEl.value = currentDeg;
-
-    if (fromSliderOrAxis) {
-      if (!trail.length || Math.abs(trail[trail.length - 1] - currentDeg) > 180) {
-        trail = [currentDeg];
-      } else {
-        trail.push(currentDeg);
-        if (trail.length > 90) trail.shift();
-      }
-    }
 
     const stateStr = formatSpinorState(currentDeg);
     angleReadout.textContent = `${currentDeg}° → ${stateStr}`;
@@ -1062,52 +1437,55 @@
     const is360 = Math.abs(currentDeg - 360) <= 5;
 
     if (customNote) {
-      statusText.innerHTML = customNote;
+      setStatus([customNote]);
     } else if (currentDeg === 0) {
-      statusText.innerHTML = `Исходное состояние <strong>+ψ</strong>. Ремень прямой, фаза 0°.`;
+      setStatus(['Исходное состояние ', { tag: 'strong', text: '+ψ' }, '. Ремень прямой, фаза 0°.']);
     } else if (is360) {
-      statusText.innerHTML = `Поворот на <strong>360°</strong>: волновая функция сменила знак (<strong>−ψ</strong>). Ремень перекручен на 1 оборот — распутать без вращения пряжки <strong>невозможно</strong>.`;
+      setStatus([
+        'Поворот на ', { tag: 'strong', text: '360°' },
+        ': волновая функция сменила знак (', { tag: 'strong', text: '−ψ' },
+        '). Ремень перекручен на 1 оборот — распутать без вращения пряжки ',
+        { tag: 'strong', text: 'невозможно' }, '.'
+      ]);
     } else if (is720) {
-      statusText.innerHTML = `Поворот на <strong>720°</strong>: спинор вернулся в <strong>+ψ</strong>! Топологический узел развязывается — жми кнопку распутывания.`;
+      setStatus([
+        'Поворот на ', { tag: 'strong', text: '720°' },
+        ': спинор вернулся в ', { tag: 'strong', text: '+ψ' },
+        '! Топологический узел развязывается — нажмите кнопку распутывания.'
+      ]);
     } else {
-      statusText.innerHTML = `Промежуточная суперпозиция <strong>${stateStr}</strong> (ось ${currentAxis}). Угол закрутки ремня: ${currentDeg}°.`;
+      setStatus([
+        'Промежуточная суперпозиция ', { tag: 'strong', text: stateStr },
+        ` (ось ${currentAxis}). Угол закрутки ремня: ${currentDeg}°.`
+      ]);
     }
 
-    if (is720) {
-      untangleBtn.disabled = false;
-      untangleBtn.classList.remove('locked');
-      untangleBtn.textContent = '✨ Анимация распутывания ремня (720°)';
-    } else if (is360) {
-      untangleBtn.disabled = true;
-      untangleBtn.classList.add('locked');
-      untangleBtn.textContent = '🔒 При 360° ремень не распутать';
-    } else {
-      untangleBtn.disabled = true;
-      untangleBtn.classList.add('locked');
-      untangleBtn.textContent = 'Распутывание доступно при 720°';
-    }
+    updateUntangleButton();
+    renderVisuals();
   }
 
   function drawBelt() {
-    const w = beltCanvas.width;
-    const h = beltCanvas.height;
-    beltCtx.clearRect(0, 0, w, h);
+    const sized = window.QuantumCanvas.sync(beltCanvas);
+    if (!sized) return;
+    const { ctx, w, h } = sized;
+    ctx.clearRect(0, 0, w, h);
 
-    const anchorX = 36;
-    const anchorY = h / 2;
-    const buckleX = w - 42;
-    const buckleY = h / 2;
+    const anchorX = Math.max(30, w * 0.14);
+    const buckleX = Math.min(w - 34, w * 0.84);
+    const midY = h * 0.54;
+    const ribbonHalfWidth = Math.min(18, h * 0.095);
 
-    beltCtx.fillStyle = '#2e5a44';
-    beltCtx.fillRect(anchorX - 14, anchorY - 38, 16, 76);
-    beltCtx.strokeStyle = '#1a2620';
-    beltCtx.lineWidth = 1.5;
-    beltCtx.strokeRect(anchorX - 14, anchorY - 38, 16, 76);
+    // Опора («Книга»)
+    ctx.fillStyle = '#2e5a44';
+    ctx.fillRect(anchorX - 12, midY - 34, 14, 68);
+    ctx.strokeStyle = '#1a2620';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(anchorX - 12, midY - 34, 14, 68);
 
-    const segments = 64;
+    const segments = 72;
     const effectiveTwistRad = ((currentDeg * (1 - untangleProgress)) * Math.PI) / 180;
-    const loopArch = Math.sin(untangleProgress * Math.PI) * 58;
-    const ribbonHalfWidth = 16;
+    const maxArch = Math.min(54, h * 0.30);
+    const loopArch = Math.sin(untangleProgress * Math.PI) * maxArch;
 
     const topEdge = [];
     const botEdge = [];
@@ -1115,16 +1493,13 @@
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
       const archEnvelope = Math.sin(t * Math.PI);
-
-      const x = anchorX + (buckleX - anchorX) * t - archEnvelope * (loopArch * 0.45);
-      const yCenter = anchorY - archEnvelope * loopArch;
-
+      const x = anchorX + (buckleX - anchorX) * t - archEnvelope * (loopArch * 0.32);
+      const yCenter = midY - archEnvelope * loopArch;
       const localTwist = t * effectiveTwistRad;
       const offset = Math.cos(localTwist) * ribbonHalfWidth;
-      const depth  = Math.sin(localTwist);
 
-      topEdge.push({ x, y: yCenter - offset, depth, t });
-      botEdge.push({ x, y: yCenter + offset, depth, t });
+      topEdge.push({ x, y: yCenter - offset });
+      botEdge.push({ x, y: yCenter + offset });
     }
 
     for (let i = 0; i < segments; i++) {
@@ -1132,119 +1507,123 @@
       const p2 = topEdge[i + 1];
       const b2 = botEdge[i + 1];
       const b1 = botEdge[i];
+      const midTwist = ((i + 0.5) / segments) * effectiveTwistRad;
+      const isFront = Math.cos(midTwist) >= 0;
 
-      const isFront = (p1.y <= b1.y);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.lineTo(b1.x, b1.y);
+      ctx.closePath();
 
-      beltCtx.beginPath();
-      beltCtx.moveTo(p1.x, p1.y);
-      beltCtx.lineTo(p2.x, p2.y);
-      beltCtx.lineTo(b2.x, b2.y);
-      beltCtx.lineTo(b1.x, b1.y);
-      beltCtx.closePath();
-
-      beltCtx.fillStyle = isFront ? '#c84b31' : '#e6b89c';
-      beltCtx.fill();
-
-      beltCtx.strokeStyle = 'rgba(26, 38, 32, 0.25)';
-      beltCtx.lineWidth = 0.7;
-      beltCtx.stroke();
+      ctx.fillStyle = isFront ? '#c84b31' : '#e6b89c';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(26, 38, 32, 0.22)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
     }
 
     const buckleAngle = (currentDeg * Math.PI) / 180;
-    const bScale = Math.cos(buckleAngle);
+    const bh = Math.max(7, Math.abs(Math.cos(buckleAngle)) * 24);
 
-    beltCtx.save();
-    beltCtx.translate(buckleX, buckleY);
-    beltCtx.strokeStyle = '#1a2620';
-    beltCtx.lineWidth = 3;
-    beltCtx.fillStyle = '#d4a338';
-    const bh = Math.max(8, Math.abs(bScale) * 24);
-    beltCtx.fillRect(-6, -bh, 14, bh * 2);
-    beltCtx.strokeRect(-6, -bh, 14, bh * 2);
-    beltCtx.restore();
+    ctx.save();
+    ctx.translate(buckleX, midY);
+    ctx.strokeStyle = '#1a2620';
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = '#d4a338';
+    ctx.fillRect(-5, -bh, 12, bh * 2);
+    ctx.strokeRect(-5, -bh, 12, bh * 2);
+    ctx.restore();
 
-    beltCtx.fillStyle = '#52665c';
-    beltCtx.font = '11px sans-serif';
-    beltCtx.textAlign = 'start';
-    beltCtx.fillText('Книга', anchorX - 18, anchorY + 52);
-    beltCtx.fillText(`Пряжка (${currentAxis})`, buckleX - 34, buckleY + 52);
+    ctx.fillStyle = '#52665c';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Книга', anchorX - 5, midY + 50);
+    ctx.fillText(`Пряжка (${currentAxis})`, buckleX + 1, midY + 50);
   }
 
   function drawBloch() {
-    const w = blochCanvas.width;
-    const h = blochCanvas.height;
-    blochCtx.clearRect(0, 0, w, h);
+    const sized = window.QuantumCanvas.sync(blochCanvas);
+    if (!sized) return;
+    const { ctx, w, h } = sized;
+    ctx.clearRect(0, 0, w, h);
 
     const cx = w / 2;
-    const cy = h / 2 - 4;
-    const r = 64;
+    const cy = h / 2;
+    const r = Math.max(36, Math.min(w, h) * 0.34);
 
-    blochCtx.beginPath();
-    blochCtx.arc(cx, cy, r, 0, Math.PI * 2);
-    blochCtx.fillStyle = '#f2f7f4';
-    blochCtx.fill();
-    blochCtx.strokeStyle = '#2e5a44';
-    blochCtx.lineWidth = 1.5;
-    blochCtx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#f2f7f4';
+    ctx.fill();
+    ctx.strokeStyle = '#2e5a44';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
-    blochCtx.beginPath();
-    blochCtx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI * 2);
-    blochCtx.strokeStyle = 'rgba(46, 90, 68, 0.35)';
-    blochCtx.setLineDash([3, 3]);
-    blochCtx.stroke();
-    blochCtx.setLineDash([]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r * 0.3, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(46, 90, 68, 0.32)';
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-    blochCtx.fillStyle = '#1a2620';
-    blochCtx.font = 'bold 11px sans-serif';
-    blochCtx.textAlign = 'center';
-    blochCtx.fillText('+ψ (0° / 720°)', cx, cy - r - 7);
-    blochCtx.fillText('−ψ (360°)', cx, cy + r + 15);
+    ctx.fillStyle = '#1a2620';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('+ψ (0° / 720°)', cx, cy - r - 8);
+    ctx.fillText('−ψ (360°)', cx, cy + r + 16);
 
-    if (trail.length > 1) {
-      blochCtx.beginPath();
-      trail.forEach((deg, idx) => {
-        const halfRad = (deg * Math.PI) / 360 - Math.PI / 2;
-        const tx = cx + Math.cos(halfRad) * (r - 6);
-        const ty = cy + Math.sin(halfRad) * (r - 6);
-        if (idx === 0) blochCtx.moveTo(tx, ty);
-        else blochCtx.lineTo(tx, ty);
-      });
-      blochCtx.strokeStyle = 'rgba(200, 75, 49, 0.45)';
-      blochCtx.lineWidth = 3;
-      blochCtx.stroke();
+    ctx.fillStyle = '#52665c';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText('−iψ', cx + r + 14, cy + 3);
+    ctx.fillText('+iψ', cx - r - 14, cy + 3);
+
+    // Дуга пути спинора по окружности (не хордой)
+    if (Math.abs(currentDeg - arcStartDeg) > 0.5) {
+      const startRad = (arcStartDeg * Math.PI) / 360 - Math.PI / 2;
+      const endRad = (currentDeg * Math.PI) / 360 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 5, startRad, endRad, currentDeg < arcStartDeg);
+      ctx.strokeStyle = 'rgba(200, 75, 49, 0.42)';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
     }
 
     const spinorAngle = (currentDeg * Math.PI) / 360 - Math.PI / 2;
     const vx = cx + Math.cos(spinorAngle) * (r - 4);
     const vy = cy + Math.sin(spinorAngle) * (r - 4);
 
-    blochCtx.beginPath();
-    blochCtx.moveTo(cx, cy);
-    blochCtx.lineTo(vx, vy);
-    blochCtx.strokeStyle = '#c84b31';
-    blochCtx.lineWidth = 2.5;
-    blochCtx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(vx, vy);
+    ctx.strokeStyle = '#c84b31';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 
-    blochCtx.beginPath();
-    blochCtx.arc(vx, vy, 5, 0, Math.PI * 2);
-    blochCtx.fillStyle = '#c84b31';
-    blochCtx.fill();
+    ctx.beginPath();
+    ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#c84b31';
+    ctx.fill();
   }
 
-  function animate() {
-    if (beltCanvas.offsetParent !== null) {
-      if (isUntangling) {
-        untangleProgress += 0.016;
-        if (untangleProgress >= 1) {
-          untangleProgress = 1;
-          isUntangling = false;
-          statusText.innerHTML = `<strong>Готово!</strong> Ремень распрямился без вращения пряжки — топологический путь в 720° стянулся в точку.`;
-        }
-      }
-      drawBelt();
-      drawBloch();
+  function stepUntangle() {
+    if (!isUntangling) return;
+    untangleProgress = Math.min(1, untangleProgress + 0.018);
+    renderVisuals();
+
+    if (untangleProgress >= 1) {
+      isUntangling = false;
+      rafId = null;
+      updateUntangleButton();
+      setStatus([
+        { tag: 'strong', text: 'Готово!' },
+        ' Ремень распрямился без вращения пряжки — топологический путь в 720° стянулся в точку.'
+      ]);
+      return;
     }
-    requestAnimationFrame(animate);
+
+    rafId = requestAnimationFrame(stepUntangle);
   }
 
   sliderEl.addEventListener('input', (e) => {
@@ -1254,51 +1633,66 @@
 
     angles.forEach((a1, r) => {
       angles.forEach((a2, c) => {
-        const sum = a1 + a2;
-        if (Math.abs(sum - val) <= 6) {
+        if (Math.abs(a1 + a2 - val) <= 6) {
           selRow = r;
           selCol = c;
         }
       });
     });
 
-    setAngle(val, 'Z', true);
+    arcStartDeg = 0;
+    setAngle(val, 'Z', null);
     buildTable();
   });
 
   untangleBtn.addEventListener('click', () => {
     if (Math.abs(currentDeg - 720) <= 5) {
+      stopAnimation();
       untangleProgress = 0;
       isUntangling = true;
+      rafId = requestAnimationFrame(stepUntangle);
     }
   });
 
-  document.getElementById('btnModeAxis').addEventListener('click', (e) => {
+  btnModeAxis.addEventListener('click', () => {
     mode = 'axis';
-    e.currentTarget.classList.add('active');
-    document.getElementById('btnMode3D').classList.remove('active');
+    btnModeAxis.classList.add('active');
+    btnModeAxis.setAttribute('aria-pressed', 'true');
+    btnMode3D.classList.remove('active');
+    btnMode3D.setAttribute('aria-pressed', 'false');
     selRow = 0;
     selCol = 0;
-    trail = [];
-    setAngle(0, 'Z', true);
+    arcStartDeg = 0;
+    setAngle(0, 'Z', null);
     buildTable();
   });
 
-  document.getElementById('btnMode3D').addEventListener('click', (e) => {
+  btnMode3D.addEventListener('click', () => {
     mode = '3d';
-    e.currentTarget.classList.add('active');
-    document.getElementById('btnModeAxis').classList.remove('active');
+    btnMode3D.classList.add('active');
+    btnMode3D.setAttribute('aria-pressed', 'true');
+    btnModeAxis.classList.remove('active');
+    btnModeAxis.setAttribute('aria-pressed', 'false');
     selRow = 1;
     selCol = 2;
     const cell = quatMul['Rx,Ry'];
-    trail = [0, cell.deg];
-    setAngle(cell.deg, cell.axis, false, cell.note);
+    arcStartDeg = 0;
+    setAngle(cell.deg, cell.axis, cell.note);
     buildTable();
   });
 
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => renderVisuals());
+    ro.observe(beltCanvas);
+    ro.observe(blochCanvas);
+  } else {
+    window.addEventListener('resize', renderVisuals);
+  }
+
+  window.renderSpinorVisuals = renderVisuals;
+
   buildTable();
-  setAngle(0, 'Z', true);
-  animate();
+  setAngle(0, 'Z', null);
 })();
 </script>
 
@@ -1307,8 +1701,9 @@
 ============================================================ -->
 <script>
 (() => {
+  const MAX_COLUMNS = 12;
   let columns = [];
-  let activeStep = 0; // Сколько тактов выполнено (от 0 до columns.length)
+  let activeStep = 0;
 
   const basisLabels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
 
@@ -1320,10 +1715,26 @@
     'CZ':   'CZ (q₀ · q₁): инверсия фазы |11⟩ (клик — удалить)'
   };
 
-  const stepSlider  = document.getElementById('stepSlider');
-  const stepReadout = document.getElementById('stepReadout');
+  const gateDescriptions = {
+    'H': 'Адамар H (создание/интерференция суперпозиции)',
+    'X': 'Паули-X (инверсия |0⟩ ↔ |1⟩)',
+    'Z': 'Паули-Z (инверсия фазы |1⟩)',
+    'CNOT': 'CNOT (q₀ → q₁): инвертирует q₁, если q₀ = |1⟩',
+    'CZ': 'CZ: меняет знак амплитуды только у |11⟩'
+  };
 
-  /* ---------- Применение одно-кубитного гейта ---------- */
+  const stepSlider    = document.getElementById('stepSlider');
+  const stepPrevBtn   = document.getElementById('stepPrevBtn');
+  const stepNextBtn   = document.getElementById('stepNextBtn');
+  const stepReadout   = document.getElementById('stepReadout');
+  const stepNote      = document.getElementById('stepNote');
+  const limitNote     = document.getElementById('limitNote');
+  const circuitGrid   = document.getElementById('circuitGrid');
+  const twoQubitApp   = document.getElementById('twoQubitApp');
+  const addButtons    = document.querySelectorAll('[data-single-gate], [data-two-gate]');
+  const presetButtons = document.querySelectorAll('[data-preset]');
+  const resetBtn      = document.getElementById('resetCircuitBtn');
+
   function applySingleOp(state, gate, qubit) {
     if (!gate) return state;
     const invSqrt2 = 1 / Math.SQRT2;
@@ -1343,19 +1754,17 @@
           (a00 - a10) * invSqrt2,
           (a01 - a11) * invSqrt2
         ];
-      } else {
-        return [
-          (a00 + a01) * invSqrt2,
-          (a00 - a01) * invSqrt2,
-          (a10 + a11) * invSqrt2,
-          (a10 - a11) * invSqrt2
-        ];
       }
+      return [
+        (a00 + a01) * invSqrt2,
+        (a00 - a01) * invSqrt2,
+        (a10 + a11) * invSqrt2,
+        (a10 - a11) * invSqrt2
+      ];
     }
     return state;
   }
 
-  /* ---------- Вычисление состояния на заданном такте ---------- */
   function computeState(uptoStep) {
     let s = [1, 0, 0, 0];
     const limit = Math.min(uptoStep, columns.length);
@@ -1374,36 +1783,28 @@
     return s;
   }
 
-  /* ---------- Векторы Блоха и запутанность ---------- */
   function getBlochVectors(s) {
     const [a00, a01, a10, a11] = s;
-
     const z0 = (a00 * a00 + a01 * a01) - (a10 * a10 + a11 * a11);
     const x0 = 2 * (a00 * a10 + a01 * a11);
-
     const z1 = (a00 * a00 + a10 * a10) - (a01 * a01 + a11 * a11);
     const x1 = 2 * (a00 * a01 + a10 * a11);
-
     const concurrence = Math.min(1, 2 * Math.abs(a00 * a11 - a01 * a10));
 
-    return {
-      q0: { x: x0, z: z0 },
-      q1: { x: x1, z: z1 },
-      concurrence
-    };
+    return { q0: { x: x0, z: z0 }, q1: { x: x1, z: z1 }, concurrence };
   }
 
   function drawSingleBloch(canvasId, vec, isEntangled) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
+    const sized = window.QuantumCanvas.sync(canvas);
+    if (!sized) return;
+    const { ctx, w, h } = sized;
     ctx.clearRect(0, 0, w, h);
 
     const cx = w / 2;
     const cy = h / 2;
-    const r = 54;
+    const r = Math.max(30, Math.min(w, h) * 0.34);
 
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -1420,24 +1821,36 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // Лёгкое перекрестие центра для наглядного сжатия вектора
+    ctx.beginPath();
+    ctx.moveTo(cx - 5, cy);
+    ctx.lineTo(cx + 5, cy);
+    ctx.moveTo(cx, cy - 5);
+    ctx.lineTo(cx, cy + 5);
+    ctx.strokeStyle = 'rgba(26, 38, 32, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
     ctx.fillStyle = '#1a2620';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText('|0⟩', cx, cy - r - 6);
     ctx.fillText('|1⟩', cx, cy + r + 14);
-    ctx.fillText('|+⟩', cx + r + 13, cy + 4);
+    ctx.fillText('|+⟩', cx + r + 14, cy + 4);
     ctx.fillText('|−⟩', cx - r - 14, cy + 4);
 
     const vx = cx + vec.x * (r - 4);
     const vy = cy - vec.z * (r - 4);
     const len = Math.hypot(vec.x, vec.z);
 
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(vx, vy);
-    ctx.strokeStyle = isEntangled ? '#c84b31' : '#2e5a44';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    if (len >= 0.03) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(vx, vy);
+      ctx.strokeStyle = isEntangled ? '#c84b31' : '#2e5a44';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
 
     ctx.beginPath();
     ctx.arc(vx, vy, len < 0.05 ? 5.5 : 4.5, 0, Math.PI * 2);
@@ -1445,116 +1858,253 @@
     ctx.fill();
   }
 
-  /* ---------- Отрисовка схемы с курсором такта ---------- */
-  function renderCircuit() {
-    const grid = document.getElementById('circuitGrid');
-    if (!grid) return;
+  function makeRemovableSlot(colIndex, slotKey, isFuture, label, child) {
+    const slot = document.createElement('div');
+    slot.className = `gate-slot clickable${isFuture ? ' future' : ''}`;
+    slot.title = gateTooltips[label];
+    slot.setAttribute('role', 'button');
+    slot.setAttribute('tabindex', '0');
+    slot.setAttribute('aria-label', `${label}, такт ${colIndex + 1}. Нажмите, чтобы удалить.`);
+    slot.appendChild(child);
 
-    stepSlider.max = columns.length;
-    stepSlider.value = activeStep;
+    const onRemove = () => removeSlot(colIndex, slotKey);
+    slot.addEventListener('click', onRemove);
+    slot.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onRemove();
+      }
+    });
+    return slot;
+  }
+
+  function renderCircuit() {
+    stepSlider.max = String(columns.length);
+    stepSlider.value = String(activeStep);
+    stepSlider.disabled = columns.length === 0;
+    stepPrevBtn.disabled = activeStep <= 0;
+    stepNextBtn.disabled = activeStep >= columns.length;
     stepReadout.textContent = `${activeStep} / ${columns.length}`;
 
-    let row0HTML = `<div class="wire-row"><div class="wire-label">q₀ |0⟩</div><div class="wire-line">`;
-    let row1HTML = `<div class="wire-row"><div class="wire-label">q₁ |0⟩</div><div class="wire-line">`;
+    const isFull = columns.length >= MAX_COLUMNS;
+    addButtons.forEach((btn) => { btn.disabled = isFull; });
+    limitNote.textContent = isFull
+      ? `Достигнут лимит схемы (${MAX_COLUMNS} тактов). Удалите гейт или нажмите «Сброс».`
+      : '';
+
+    circuitGrid.textContent = '';
+
+    const row0 = document.createElement('div');
+    row0.className = 'wire-row';
+    const label0 = document.createElement('div');
+    label0.className = 'wire-label';
+    label0.textContent = 'q₀ |0⟩';
+    const line0 = document.createElement('div');
+    line0.className = 'wire-line';
+    row0.append(label0, line0);
+
+    const row1 = document.createElement('div');
+    row1.className = 'wire-row';
+    const label1 = document.createElement('div');
+    label1.className = 'wire-label';
+    label1.textContent = 'q₁ |0⟩';
+    const line1 = document.createElement('div');
+    line1.className = 'wire-line';
+    row1.append(label1, line1);
 
     columns.forEach((col, idx) => {
-      const isFuture = idx >= activeStep ? 'future' : '';
+      const isFuture = idx >= activeStep;
 
       if (col.twoQ === 'CNOT') {
-        row0HTML += `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'twoQ')" title="${gateTooltips.CNOT}"><div class="cnot-dot"></div><div class="connector-line cnot"></div></div>`;
-        row1HTML += `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'twoQ')" title="${gateTooltips.CNOT}"><div class="cnot-target">⊕</div></div>`;
+        const dot = document.createElement('div');
+        dot.className = 'cnot-dot';
+        const conn = document.createElement('div');
+        conn.className = 'connector-line cnot';
+        const slot0 = makeRemovableSlot(idx, 'twoQ', isFuture, 'CNOT', dot);
+        slot0.appendChild(conn);
+
+        const target = document.createElement('div');
+        target.className = 'cnot-target';
+        target.textContent = '⊕';
+        const slot1 = makeRemovableSlot(idx, 'twoQ', isFuture, 'CNOT', target);
+
+        line0.appendChild(slot0);
+        line1.appendChild(slot1);
       } else if (col.twoQ === 'CZ') {
-        row0HTML += `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'twoQ')" title="${gateTooltips.CZ}"><div class="cz-dot"></div><div class="connector-line cz"></div></div>`;
-        row1HTML += `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'twoQ')" title="${gateTooltips.CZ}"><div class="gate-chip CZ-target">Z</div></div>`;
+        const dot = document.createElement('div');
+        dot.className = 'cz-dot';
+        const conn = document.createElement('div');
+        conn.className = 'connector-line cz';
+        const slot0 = makeRemovableSlot(idx, 'twoQ', isFuture, 'CZ', dot);
+        slot0.appendChild(conn);
+
+        const target = document.createElement('div');
+        target.className = 'gate-chip CZ-target';
+        target.textContent = 'Z';
+        const slot1 = makeRemovableSlot(idx, 'twoQ', isFuture, 'CZ', target);
+
+        line0.appendChild(slot0);
+        line1.appendChild(slot1);
       } else {
-        row0HTML += col.q0
-          ? `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'q0')" title="${gateTooltips[col.q0]}"><div class="gate-chip ${col.q0}">${col.q0}</div></div>`
-          : `<div class="gate-slot ${isFuture}"></div>`;
-        row1HTML += col.q1
-          ? `<div class="gate-slot clickable ${isFuture}" onclick="removeSlot(${idx}, 'q1')" title="${gateTooltips[col.q1]}"><div class="gate-chip ${col.q1}">${col.q1}</div></div>`
-          : `<div class="gate-slot ${isFuture}"></div>`;
+        if (col.q0) {
+          const chip0 = document.createElement('div');
+          chip0.className = `gate-chip ${col.q0}`;
+          chip0.textContent = col.q0;
+          line0.appendChild(makeRemovableSlot(idx, 'q0', isFuture, col.q0, chip0));
+        } else {
+          const empty0 = document.createElement('div');
+          empty0.className = `gate-slot${isFuture ? ' future' : ''}`;
+          line0.appendChild(empty0);
+        }
+
+        if (col.q1) {
+          const chip1 = document.createElement('div');
+          chip1.className = `gate-chip ${col.q1}`;
+          chip1.textContent = col.q1;
+          line1.appendChild(makeRemovableSlot(idx, 'q1', isFuture, col.q1, chip1));
+        } else {
+          const empty1 = document.createElement('div');
+          empty1.className = `gate-slot${isFuture ? ' future' : ''}`;
+          line1.appendChild(empty1);
+        }
       }
     });
 
-    // Красный вертикальный курсор прогресса по тактам
-    const cursorLeft = 68 + 6 + activeStep * 48;
-    const cursorHTML = columns.length > 0
-      ? `<div class="step-cursor" style="left:${cursorLeft}px;"></div>`
-      : '';
+    if (columns.length > 0) {
+      const cursor = document.createElement('div');
+      cursor.className = 'step-cursor';
+      // wire-label (68) + half pad (6) + activeStep * (slot 36 + gap 12)
+      cursor.style.left = `${68 + 6 + activeStep * 48}px`;
+      circuitGrid.appendChild(cursor);
+    }
 
-    row0HTML += `</div></div>`;
-    row1HTML += `</div></div>`;
+    circuitGrid.append(row0, row1);
 
-    grid.innerHTML = cursorHTML + row0HTML + row1HTML;
+    // Пояснение текущего такта
+    if (activeStep === 0) {
+      stepNote.textContent = columns.length === 0
+        ? 'Схема пуста — система находится в начальном состоянии |00⟩.'
+        : 'Начальное состояние |00⟩ до применения первого гейта.';
+    } else {
+      const col = columns[activeStep - 1];
+      stepNote.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = `Такт ${activeStep}: `;
+      stepNote.appendChild(strong);
+
+      if (col.twoQ) {
+        stepNote.appendChild(document.createTextNode(gateDescriptions[col.twoQ]));
+      } else {
+        const parts = [];
+        if (col.q0) parts.push(`q₀ → ${gateDescriptions[col.q0]}`);
+        if (col.q1) parts.push(`q₁ → ${gateDescriptions[col.q1]}`);
+        stepNote.appendChild(document.createTextNode(parts.join(' · ')));
+      }
+    }
   }
 
-  /* ---------- Полная перерисовка ---------- */
+  function renderSpheresOnly() {
+    if (twoQubitApp.style.display === 'none') return;
+    const s = computeState(activeStep);
+    const bloch = getBlochVectors(s);
+    const entPct = Math.round(bloch.concurrence * 100);
+    const isEntangled = entPct > 0;
+    drawSingleBloch('bloch0', bloch.q0, isEntangled);
+    drawSingleBloch('bloch1', bloch.q1, isEntangled);
+  }
+
   function renderAll() {
     renderCircuit();
 
     const s = computeState(activeStep);
     const bloch = getBlochVectors(s);
 
-    // Формула состояния
+    // Формула состояния без лишнего ведущего "+"
     const terms = [];
     s.forEach((amp, i) => {
       if (Math.abs(amp) > 1e-4) {
-        const sign = amp >= 0 ? '+' : '−';
         const val = Math.abs(amp).toFixed(2);
-        terms.push(`${sign} ${val} ${basisLabels[i]}`);
+        if (terms.length === 0) {
+          terms.push(`${amp < 0 ? '−' : ''}${val} ${basisLabels[i]}`);
+        } else {
+          terms.push(`${amp < 0 ? '−' : '+'} ${val} ${basisLabels[i]}`);
+        }
       }
     });
     document.getElementById('stateFormula').textContent = `|ψ⟩ = ${terms.join(' ')}`;
 
-    // Таблица амплитуд
+    // Таблица амплитуд и вероятностей
     const tbody = document.getElementById('basisBody');
-    tbody.innerHTML = '';
+    tbody.textContent = '';
     s.forEach((amp, i) => {
-      const prob = amp * amp * 100;
+      const rawProb = amp * amp * 100;
+      const prob = rawProb < 1e-4 ? 0 : rawProb;
       const ampText = Math.abs(amp) < 1e-4
         ? '0.00'
-        : (amp >= 0 ? `+${amp.toFixed(2)}` : amp.toFixed(2));
+        : `${amp < 0 ? '−' : '+'}${Math.abs(amp).toFixed(2)}`;
+
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${basisLabels[i]}</td><td>${ampText}</td><td>${prob.toFixed(0)}%</td>`;
+      const tdBasis = document.createElement('td');
+      tdBasis.textContent = basisLabels[i];
+
+      const tdAmp = document.createElement('td');
+      tdAmp.textContent = ampText;
+
+      const tdProb = document.createElement('td');
+      const probCell = document.createElement('div');
+      probCell.className = 'prob-cell';
+      const track = document.createElement('div');
+      track.className = 'prob-bar-track';
+      const fill = document.createElement('div');
+      fill.className = 'prob-bar-fill';
+      fill.style.width = `${prob.toFixed(1)}%`;
+      track.appendChild(fill);
+      const text = document.createElement('span');
+      text.className = 'prob-text';
+      text.textContent = `${prob.toFixed(0)}%`;
+      probCell.append(track, text);
+      tdProb.appendChild(probCell);
+
+      tr.append(tdBasis, tdAmp, tdProb);
       tbody.appendChild(tr);
     });
 
-    // Запутанность
+    // Запутанность (с согласованным порогом)
     const entPct = Math.round(bloch.concurrence * 100);
-    const isEntangled = entPct > 5;
+    const isEntangled = entPct > 0;
     document.getElementById('entanglePct').textContent = `Запутанность: ${entPct}%`;
 
     const infoBox = document.getElementById('entangleInfo');
+    infoBox.textContent = '';
+
     if (entPct >= 99) {
       infoBox.className = 'entangle-badge entangled';
-      infoBox.innerHTML = `<strong>Максимальная запутанность Белла (100%)!</strong> Индивидуальные векторы схлопнулись в центр сфер: измерение q₀ мгновенно определяет исход q₁.`;
+      const sEl = document.createElement('strong');
+      sEl.textContent = 'Максимальная запутанность (100%)! ';
+      infoBox.append(sEl, document.createTextNode('Индивидуальные векторы схлопнулись в центр сфер: измерение q₀ мгновенно определяет исход q₁.'));
     } else if (isEntangled) {
       infoBox.className = 'entangle-badge entangled';
-      infoBox.innerHTML = `<strong>Частичная запутанность (${entPct}%):</strong> векторы укоротились внутри сфер Блоха.`;
+      const sEl = document.createElement('strong');
+      sEl.textContent = `Частичная запутанность (${entPct}%): `;
+      infoBox.append(sEl, document.createTextNode('векторы укоротились внутри сфер Блоха.'));
     } else {
       infoBox.className = 'entangle-badge';
-      infoBox.innerHTML = `<strong>Сепарабельное состояние (0%):</strong> кубиты независимы, оба вектора лежат на поверхности сфер Блоха.`;
+      const sEl = document.createElement('strong');
+      sEl.textContent = 'Сепарабельное состояние (0%): ';
+      infoBox.append(sEl, document.createTextNode('кубиты независимы, оба вектора лежат на поверхности сфер Блоха.'));
     }
 
-    drawSingleBloch('bloch0', bloch.q0, isEntangled);
-    drawSingleBloch('bloch1', bloch.q1, isEntangled);
+    renderSpheresOnly();
   }
 
-  /* ---------- Ползунок тактов ---------- */
-  stepSlider.addEventListener('input', (e) => {
-    activeStep = Number(e.target.value);
-    renderAll();
-  });
-
-  /* ---------- Операции над схемой ---------- */
-  window.addSingleGate = (type, qubit) => {
+  function addSingleGate(type, qubit) {
     const key = qubit === 0 ? 'q0' : 'q1';
     const last = columns[columns.length - 1];
 
     if (last && !last.twoQ && last[key] === null) {
       last[key] = type;
     } else {
-      if (columns.length >= 12) return;
+      if (columns.length >= MAX_COLUMNS) return;
       columns.push({
         q0: qubit === 0 ? type : null,
         q1: qubit === 1 ? type : null,
@@ -1564,35 +2114,43 @@
 
     activeStep = columns.length;
     renderAll();
-  };
+  }
 
-  window.addTwoQubitGate = (type) => {
-    if (columns.length >= 12) return;
+  function addTwoQubitGate(type) {
+    if (columns.length >= MAX_COLUMNS) return;
     columns.push({ q0: null, q1: null, twoQ: type });
     activeStep = columns.length;
     renderAll();
-  };
+  }
 
-  window.removeSlot = (colIndex, slotKey) => {
+  function removeSlot(colIndex, slotKey) {
+    let removedColumn = false;
+
     if (slotKey === 'twoQ') {
       columns.splice(colIndex, 1);
+      removedColumn = true;
     } else {
       columns[colIndex][slotKey] = null;
       if (!columns[colIndex].q0 && !columns[colIndex].q1) {
         columns.splice(colIndex, 1);
+        removedColumn = true;
       }
     }
-    activeStep = Math.min(activeStep, columns.length);
-    renderAll();
-  };
 
-  window.resetCircuit = () => {
+    if (removedColumn && colIndex < activeStep) {
+      activeStep -= 1;
+    }
+    activeStep = Math.max(0, Math.min(activeStep, columns.length));
+    renderAll();
+  }
+
+  function resetCircuit() {
     columns = [];
     activeStep = 0;
     renderAll();
-  };
+  }
 
-  window.loadPreset = (name) => {
+  function loadPreset(name) {
     if (name === 'Phi+') {
       columns = [
         { q0: 'H', q1: null, twoQ: null },
@@ -1629,7 +2187,53 @@
 
     activeStep = columns.length;
     renderAll();
-  };
+  }
+
+  // Навешиваем обработчики без глобальных функций и inline onclick
+  stepSlider.addEventListener('input', (e) => {
+    activeStep = Number(e.target.value);
+    renderAll();
+  });
+
+  stepPrevBtn.addEventListener('click', () => {
+    if (activeStep > 0) {
+      activeStep -= 1;
+      renderAll();
+    }
+  });
+
+  stepNextBtn.addEventListener('click', () => {
+    if (activeStep < columns.length) {
+      activeStep += 1;
+      renderAll();
+    }
+  });
+
+  addButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.singleGate) {
+        addSingleGate(btn.dataset.singleGate, Number(btn.dataset.qubit));
+      } else if (btn.dataset.twoGate) {
+        addTwoQubitGate(btn.dataset.twoGate);
+      }
+    });
+  });
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  });
+
+  resetBtn.addEventListener('click', resetCircuit);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => renderSpheresOnly());
+    ro.observe(document.getElementById('bloch0'));
+    ro.observe(document.getElementById('bloch1'));
+  } else {
+    window.addEventListener('resize', renderSpheresOnly);
+  }
+
+  window.renderTwoQubitVisuals = renderSpheresOnly;
 
   // Стартуем сразу с полного 7-тактового примера «Гровер |11⟩»
   loadPreset('Grover11');
@@ -1646,19 +2250,28 @@
   const spinorApp   = document.getElementById('spinorApp');
   const twoQubitApp = document.getElementById('twoQubitApp');
 
-  btnSpinor.addEventListener('click', () => {
-    spinorApp.style.display = 'block';
-    twoQubitApp.style.display = 'none';
-    btnSpinor.classList.add('active');
-    btnTwoQubit.classList.remove('active');
-  });
+  function showTab(tab) {
+    const isSpinor = tab === 'spinor';
+    spinorApp.style.display = isSpinor ? 'block' : 'none';
+    twoQubitApp.style.display = isSpinor ? 'none' : 'block';
 
-  btnTwoQubit.addEventListener('click', () => {
-    spinorApp.style.display = 'none';
-    twoQubitApp.style.display = 'block';
-    btnTwoQubit.classList.add('active');
-    btnSpinor.classList.remove('active');
-  });
+    btnSpinor.classList.toggle('active', isSpinor);
+    btnSpinor.setAttribute('aria-selected', String(isSpinor));
+    btnTwoQubit.classList.toggle('active', !isSpinor);
+    btnTwoQubit.setAttribute('aria-selected', String(!isSpinor));
+
+    // Пересчёт HiDPI-размеров canvas после снятия display: none
+    requestAnimationFrame(() => {
+      if (isSpinor && typeof window.renderSpinorVisuals === 'function') {
+        window.renderSpinorVisuals();
+      } else if (!isSpinor && typeof window.renderTwoQubitVisuals === 'function') {
+        window.renderTwoQubitVisuals();
+      }
+    });
+  }
+
+  btnSpinor.addEventListener('click', () => showTab('spinor'));
+  btnTwoQubit.addEventListener('click', () => showTab('twoQubit'));
 })();
 </script>
 
