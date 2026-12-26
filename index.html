@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тетрадь спинора: Таблица поворотов 360° / 720°</title>
+<style>
+  :root {
+    --cover-bg: #2e5a44;
+    --cover-dark: #1e3f2f;
+    --paper-bg: #f6f8f5;
+    --grid-line: #dce7e1;
+    --ink: #1a2620;
+    --ink-muted: #52665c;
+    --accent: #c84b31;
+    --accent-soft: rgba(200, 75, 49, 0.12);
+    --green-hi: rgba(46, 90, 68, 0.14);
+    --gold: #d4a338;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #1b2420;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  .notebook {
+    width: 100%;
+    max-width: 960px;
+    background: var(--cover-bg);
+    border-radius: 6px 18px 18px 6px;
+    padding: 18px 18px 18px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 10px 0 18px rgba(0,0,0,0.28);
+    position: relative;
+  }
+
+  .notebook::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(0,0,0,0.25);
+  }
+
+  .sheet {
+    background-color: var(--paper-bg);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 2px solid var(--cover-dark);
+    border-radius: 4px 12px 12px 4px;
+    padding: 22px 24px 18px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .modes {
+    display: flex;
+    gap: 6px;
+    background: rgba(26, 38, 32, 0.08);
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .modes button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .modes button.active {
+    background: var(--cover-bg);
+    color: #fff;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Таблица Пифагора */
+  .table-wrap {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th, td {
+    border: 1px solid #9eb3a8;
+    padding: 11px 6px;
+    font-size: 0.95rem;
+    position: relative;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  th {
+    background: #e6efe9;
+    font-weight: 700;
+    color: var(--cover-dark);
+  }
+
+  td {
+    cursor: pointer;
+    font-weight: 600;
+    background: #fff;
+  }
+
+  td:hover {
+    background: var(--green-hi);
+  }
+
+  td.diag-main {
+    background-image: linear-gradient(135deg, rgba(46,90,68,0.08) 25%, transparent 25%);
+  }
+
+  td.diag-anti {
+    box-shadow: inset 0 0 0 1.5px rgba(212, 163, 56, 0.55);
+  }
+
+  td.selected {
+    background: var(--accent) !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Правая панель визуализации */
+  .viz-panel {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .canvases {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 10px;
+  }
+
+  .canvas-box {
+    border: 1px solid #c5d4cc;
+    border-radius: 6px;
+    background: #fbfdfc;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .canvas-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 165px;
+    display: block;
+  }
+
+  .slider-box {
+    background: #eef4f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #c5d4cc;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cover-bg);
+    cursor: pointer;
+  }
+
+  .status-line {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    padding: 8px 10px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .btn-untangle {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--cover-dark);
+    border-radius: 6px;
+    background: var(--cover-bg);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .btn-untangle:hover:not(:disabled) {
+    background: var(--cover-dark);
+  }
+
+  .btn-untangle.locked {
+    background: #e9ecea;
+    color: #677870;
+    border-color: #b7c4bd;
+    cursor: not-allowed;
+  }
+
+  footer {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top: 1.5px dashed #8da398;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  footer strong {
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+
+<div class="notebook">
+  <div class="sheet">
+    <header>
+      <div>
+        <h1>Таблица квантовых поворотов спинора (s = ½)</h1>
+        <div class="subtitle">Композиция вращений и топология ремня Дирака</div>
+      </div>
+      <div class="modes">
+        <button id="btnModeAxis" class="active">Одна ось (0°–720°)</button>
+        <button id="btnMode3D">3D-оси (X, Y, Z)</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Левая колонка: Таблица -->
+      <div class="table-wrap">
+        <table id="rotTable"></table>
+        <div class="legend" id="tableLegend"></div>
+      </div>
+
+      <!-- Правая колонка: Ремень Дирака + Сфера фазы -->
+      <div class="viz-panel">
+        <div class="canvases">
+          <div class="canvas-box">
+            <div class="canvas-title">Ремень Дирака (3D)</div>
+            <canvas id="beltCanvas" width="260" height="190"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-title">Фаза и сфера Блоха</div>
+            <canvas id="blochCanvas" width="200" height="190"></canvas>
+          </div>
+        </div>
+
+        <div class="slider-box" id="sliderContainer">
+          <div class="slider-header">
+            <span>Суммарный угол поворота θ:</span>
+            <span id="angleReadout">0° → +1.00 ψ</span>
+          </div>
+          <input type="range" id="angleSlider" min="0" max="720" step="1" value="0">
+        </div>
+
+        <div class="status-line" id="statusText">
+          Исходное состояние <strong>+ψ</strong>. Ремень не скручен.
+        </div>
+
+        <button class="btn-untangle" id="untangleBtn">
+          Анимация распутывания ремня
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <div>
+        <strong>Справочно:</strong> Планковская длина l<sub>P</sub> ≈ 1,616 × 10<sup>−35</sup> м · Период спинора: 4π (720°)
+      </div>
+      <div>
+        <strong>Масштаб тетради (А5):</strong> 1 : 8,66 × 10<sup>33</sup>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ---------------------------------------------------------------
+     ДАННЫЕ
+  --------------------------------------------------------------- */
+  const angles = [0, 180, 360, 540, 720];
+
+  const axes3D = [
+    { id: 'I',  label: 'I (0°)',    deg: 0,   axis: 'Z' },
+    { id: 'Rx', label: 'Rx (180°)', deg: 180, axis: 'X' },
+    { id: 'Ry', label: 'Ry (180°)', deg: 180, axis: 'Y' },
+    { id: 'Rz', label: 'Rz (180°)', deg: 180, axis: 'Z' }
+  ];
+
+  // Таблица умножения кватернионов для поворотов на 180°: R_a · R_b
+  const quatMul = {
+    'I,I':   { text: '+ψ',   deg: 0,   axis: 'Z', note: 'Тождественное преобразование.' },
+    'I,Rx':  { text: '−iRx', deg: 180, axis: 'X', note: 'Поворот на 180° вокруг оси X.' },
+    'I,Ry':  { text: '−iRy', deg: 180, axis: 'Y', note: 'Поворот на 180° вокруг оси Y.' },
+    'I,Rz':  { text: '−iRz', deg: 180, axis: 'Z', note: 'Поворот на 180° вокруг оси Z.' },
+
+    'Rx,I':  { text: '−iRx', deg: 180, axis: 'X', note: 'Поворот на 180° вокруг оси X.' },
+    'Rx,Rx': { text: '−ψ',   deg: 360, axis: 'X', note: '360° вокруг X: знак спинора сменился на −ψ (ремень закручен).' },
+    'Rx,Ry': { text: '−iRz', deg: 180, axis: 'Z', note: 'Композиция X затем Y даёт −iRz (сравни с Y затем X!).' },
+    'Rx,Rz': { text: '+iRy', deg: 540, axis: 'Y', note: 'Композиция X затем Z даёт +iRy.' },
+
+    'Ry,I':  { text: '−iRy', deg: 180, axis: 'Y', note: 'Поворот на 180° вокруг оси Y.' },
+    'Ry,Rx': { text: '+iRz', deg: 540, axis: 'Z', note: 'Некоммутативность: Y затем X отличается знаком от X затем Y!' },
+    'Ry,Ry': { text: '−ψ',   deg: 360, axis: 'Y', note: '360° вокруг Y: знак спинора сменился на −ψ (ремень закручен).' },
+    'Ry,Rz': { text: '−iRx', deg: 180, axis: 'X', note: 'Композиция Y затем Z даёт −iRx.' },
+
+    'Rz,I':  { text: '−iRz', deg: 180, axis: 'Z', note: 'Поворот на 180° вокруг оси Z.' },
+    'Rz,Rx': { text: '−iRy', deg: 180, axis: 'Y', note: 'Композиция Z затем X даёт −iRy.' },
+    'Rz,Ry': { text: '+iRx', deg: 540, axis: 'X', note: 'Композиция Z затем Y даёт +iRx.' },
+    'Rz,Rz': { text: '−ψ',   deg: 360, axis: 'Z', note: '360° вокруг Z: знак спинора сменился на −ψ (ремень закручен).' }
+  };
+
+  /* ---------------------------------------------------------------
+     СОСТОЯНИЕ
+  --------------------------------------------------------------- */
+  let mode = 'axis';               // 'axis' | '3d'
+  let currentDeg = 0;
+  let currentAxis = 'Z';
+  let selRow = 0;
+  let selCol = 0;
+  let trail = [];
+  let untangleProgress = 0;
+  let isUntangling = false;
+
+  /* ---------------------------------------------------------------
+     DOM
+  --------------------------------------------------------------- */
+  const tableEl        = document.getElementById('rotTable');
+  const legendEl       = document.getElementById('tableLegend');
+  const sliderEl       = document.getElementById('angleSlider');
+  const angleReadout   = document.getElementById('angleReadout');
+  const statusText     = document.getElementById('statusText');
+  const untangleBtn    = document.getElementById('untangleBtn');
+  const sliderContainer= document.getElementById('sliderContainer');
+  const beltCanvas     = document.getElementById('beltCanvas');
+  const beltCtx        = beltCanvas.getContext('2d');
+  const blochCanvas    = document.getElementById('blochCanvas');
+  const blochCtx       = blochCanvas.getContext('2d');
+
+  /* ---------------------------------------------------------------
+     ФОРМАТИРОВАНИЕ СПИНОРА
+  --------------------------------------------------------------- */
+  function formatSpinorState(deg) {
+    const mod = ((deg % 720) + 720) % 720;
+    if (mod === 0)   return '+ψ';
+    if (mod === 180) return '−iψ';
+    if (mod === 360) return '−ψ';
+    if (mod === 540) return '+iψ';
+
+    const rad = (deg * Math.PI) / 360;
+    const re  = Math.cos(rad).toFixed(2);
+    const im  = -Math.sin(rad);
+    const sign = im >= 0 ? '+' : '−';
+    return `${re} ${sign} ${Math.abs(im).toFixed(2)}i ψ`;
+  }
+
+  /* ---------------------------------------------------------------
+     ПОСТРОЕНИЕ ТАБЛИЦЫ
+  --------------------------------------------------------------- */
+  function buildTable() {
+    tableEl.innerHTML = '';
+
+    if (mode === 'axis') {
+      sliderContainer.style.display = 'block';
+
+      const thead = document.createElement('tr');
+      thead.innerHTML = `<th>θ₁ \\ θ₂</th>` + angles.map(a => `<th>${a}°</th>`).join('');
+      tableEl.appendChild(thead);
+
+      angles.forEach((a1, r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<th>${a1}°</th>`;
+
+        angles.forEach((a2, c) => {
+          const td = document.createElement('td');
+          const sum = a1 + a2;
+          td.textContent = formatSpinorState(sum);
+
+          if (r === c) td.classList.add('diag-main');
+          if (r + c === angles.length - 1) td.classList.add('diag-anti');
+          if (r === selRow && c === selCol) td.classList.add('selected');
+
+          td.onclick = () => {
+            selRow = r;
+            selCol = c;
+            const target = (sum % 720 === 0 && sum > 0) ? 720 : sum % 720;
+            setAngle(target, 'Z', true);
+            buildTable();
+          };
+
+          tr.appendChild(td);
+        });
+
+        tableEl.appendChild(tr);
+      });
+
+      legendEl.innerHTML =
+        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: удвоение угла (только ±ψ)</span>` +
+        `<span><i class="dot" style="border:1.5px solid #d4a338"></i> Побочная диагональ: сумма 720° (распутывание)</span>`;
+
+    } else {
+      sliderContainer.style.display = 'none';
+
+      const thead = document.createElement('tr');
+      thead.innerHTML = `<th>R₁ · R₂</th>` + axes3D.map(a => `<th>${a.id}</th>`).join('');
+      tableEl.appendChild(thead);
+
+      axes3D.forEach((rObj, r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<th>${rObj.id}</th>`;
+
+        axes3D.forEach((cObj, c) => {
+          const td = document.createElement('td');
+          const cell = quatMul[`${rObj.id},${cObj.id}`];
+          td.textContent = cell.text;
+
+          if (r === c && r > 0) td.classList.add('diag-main');
+          if (r === selRow && c === selCol) td.classList.add('selected');
+
+          td.onclick = () => {
+            selRow = r;
+            selCol = c;
+            trail = [0, cell.deg];
+            setAngle(cell.deg, cell.axis, false, cell.note);
+            buildTable();
+          };
+
+          tr.appendChild(td);
+        });
+
+        tableEl.appendChild(tr);
+      });
+
+      legendEl.innerHTML =
+        `<span><i class="dot" style="background:rgba(46,90,68,0.25)"></i> Главная диагональ: 360° вокруг одной оси = −ψ</span>` +
+        `<span>Порядок поворотов важен: Rx·Ry ≠ Ry·Rx</span>`;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     УСТАНОВКА УГЛА
+  --------------------------------------------------------------- */
+  function setAngle(deg, axis = 'Z', fromSliderOrAxis = true, customNote = null) {
+    isUntangling = false;
+    untangleProgress = 0;
+
+    currentDeg  = Math.max(0, Math.min(720, deg));
+    currentAxis = axis;
+    sliderEl.value = currentDeg;
+
+    if (fromSliderOrAxis) {
+      if (!trail.length || Math.abs(trail[trail.length - 1] - currentDeg) > 180) {
+        trail = [currentDeg];
+      } else {
+        trail.push(currentDeg);
+        if (trail.length > 90) trail.shift();
+      }
+    }
+
+    const stateStr = formatSpinorState(currentDeg);
+    angleReadout.textContent = `${currentDeg}° → ${stateStr}`;
+
+    const is720 = Math.abs(currentDeg - 720) <= 5;
+    const is360 = Math.abs(currentDeg - 360) <= 5;
+
+    if (customNote) {
+      statusText.innerHTML = customNote;
+    } else if (currentDeg === 0) {
+      statusText.innerHTML = `Исходное состояние <strong>+ψ</strong>. Ремень прямой, фаза 0°.`;
+    } else if (is360) {
+      statusText.innerHTML = `Поворот на <strong>360°</strong>: волновая функция сменила знак (<strong>−ψ</strong>). Ремень перекручен на 1 оборот — распутать без вращения пряжки <strong>невозможно</strong>.`;
+    } else if (is720) {
+      statusText.innerHTML = `Поворот на <strong>720°</strong>: спинор вернулся в <strong>+ψ</strong>! Топологический узел развязывается — жми кнопку распутывания.`;
+    } else {
+      statusText.innerHTML = `Промежуточная суперпозиция <strong>${stateStr}</strong> (ось ${currentAxis}). Угол закрутки ремня: ${currentDeg}°.`;
+    }
+
+    if (is720) {
+      untangleBtn.disabled = false;
+      untangleBtn.classList.remove('locked');
+      untangleBtn.textContent = '✨ Анимация распутывания ремня (720°)';
+    } else if (is360) {
+      untangleBtn.disabled = true;
+      untangleBtn.classList.add('locked');
+      untangleBtn.textContent = '🔒 При 360° ремень не распутать';
+    } else {
+      untangleBtn.disabled = true;
+      untangleBtn.classList.add('locked');
+      untangleBtn.textContent = 'Распутывание доступно при 720°';
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     ОТРИСОВКА 3D-РЕМНЯ ДИРАКА
+  --------------------------------------------------------------- */
+  function drawBelt() {
+    const w = beltCanvas.width;
+    const h = beltCanvas.height;
+    beltCtx.clearRect(0, 0, w, h);
+
+    const anchorX = 36;
+    const anchorY = h / 2;
+    const buckleX = w - 42;
+    const buckleY = h / 2;
+
+    // Неподвижная опора («книга»)
+    beltCtx.fillStyle = '#2e5a44';
+    beltCtx.fillRect(anchorX - 14, anchorY - 38, 16, 76);
+    beltCtx.strokeStyle = '#1a2620';
+    beltCtx.lineWidth = 1.5;
+    beltCtx.strokeRect(anchorX - 14, anchorY - 38, 16, 76);
+
+    // Параметры ленты
+    const segments = 64;
+    const effectiveTwistRad = ((currentDeg * (1 - untangleProgress)) * Math.PI) / 180;
+    const loopArch = Math.sin(untangleProgress * Math.PI) * 58;
+    const ribbonHalfWidth = 16;
+
+    const topEdge = [];
+    const botEdge = [];
+
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const archEnvelope = Math.sin(t * Math.PI);
+
+      const x = anchorX + (buckleX - anchorX) * t - archEnvelope * (loopArch * 0.45);
+      const yCenter = anchorY - archEnvelope * loopArch;
+
+      const localTwist = t * effectiveTwistRad;
+      const offset = Math.cos(localTwist) * ribbonHalfWidth;
+      const depth  = Math.sin(localTwist);
+
+      topEdge.push({ x, y: yCenter - offset, depth, t });
+      botEdge.push({ x, y: yCenter + offset, depth, t });
+    }
+
+    // Сегменты ленты с учётом лицевой и изнаночной стороны
+    for (let i = 0; i < segments; i++) {
+      const p1 = topEdge[i];
+      const p2 = topEdge[i + 1];
+      const b2 = botEdge[i + 1];
+      const b1 = botEdge[i];
+
+      const isFront = (p1.y <= b1.y);
+
+      beltCtx.beginPath();
+      beltCtx.moveTo(p1.x, p1.y);
+      beltCtx.lineTo(p2.x, p2.y);
+      beltCtx.lineTo(b2.x, b2.y);
+      beltCtx.lineTo(b1.x, b1.y);
+      beltCtx.closePath();
+
+      beltCtx.fillStyle = isFront ? '#c84b31' : '#e6b89c';
+      beltCtx.fill();
+
+      beltCtx.strokeStyle = 'rgba(26, 38, 32, 0.25)';
+      beltCtx.lineWidth = 0.7;
+      beltCtx.stroke();
+    }
+
+    // Пряжка справа
+    const buckleAngle = (currentDeg * Math.PI) / 180;
+    const bScale = Math.cos(buckleAngle);
+
+    beltCtx.save();
+    beltCtx.translate(buckleX, buckleY);
+    beltCtx.strokeStyle = '#1a2620';
+    beltCtx.lineWidth = 3;
+    beltCtx.fillStyle = '#d4a338';
+    const bh = Math.max(8, Math.abs(bScale) * 24);
+    beltCtx.fillRect(-6, -bh, 14, bh * 2);
+    beltCtx.strokeRect(-6, -bh, 14, bh * 2);
+    beltCtx.restore();
+
+    // Подписи
+    beltCtx.fillStyle = '#52665c';
+    beltCtx.font = '11px sans-serif';
+    beltCtx.textAlign = 'start';
+    beltCtx.fillText('Книга', anchorX - 18, anchorY + 52);
+    beltCtx.fillText(`Пряжка (${currentAxis})`, buckleX - 34, buckleY + 52);
+  }
+
+  /* ---------------------------------------------------------------
+     ОТРИСОВКА СФЕРЫ БЛОХА И ФАЗОВОГО СЛЕДА
+  --------------------------------------------------------------- */
+  function drawBloch() {
+    const w = blochCanvas.width;
+    const h = blochCanvas.height;
+    blochCtx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2 - 4;
+    const r = 64;
+
+    // Контур сферы
+    blochCtx.beginPath();
+    blochCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    blochCtx.fillStyle = '#f2f7f4';
+    blochCtx.fill();
+    blochCtx.strokeStyle = '#2e5a44';
+    blochCtx.lineWidth = 1.5;
+    blochCtx.stroke();
+
+    // Экватор (перспектива)
+    blochCtx.beginPath();
+    blochCtx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI * 2);
+    blochCtx.strokeStyle = 'rgba(46, 90, 68, 0.35)';
+    blochCtx.setLineDash([3, 3]);
+    blochCtx.stroke();
+    blochCtx.setLineDash([]);
+
+    // Подписи полюсов
+    blochCtx.fillStyle = '#1a2620';
+    blochCtx.font = 'bold 11px sans-serif';
+    blochCtx.textAlign = 'center';
+    blochCtx.fillText('+ψ (0° / 720°)', cx, cy - r - 7);
+    blochCtx.fillText('−ψ (360°)', cx, cy + r + 15);
+
+    // След пройденной траектории (в спинорном пространстве угол θ/2)
+    if (trail.length > 1) {
+      blochCtx.beginPath();
+      trail.forEach((deg, idx) => {
+        const halfRad = (deg * Math.PI) / 360 - Math.PI / 2;
+        const tx = cx + Math.cos(halfRad) * (r - 6);
+        const ty = cy + Math.sin(halfRad) * (r - 6);
+        if (idx === 0) blochCtx.moveTo(tx, ty);
+        else blochCtx.lineTo(tx, ty);
+      });
+      blochCtx.strokeStyle = 'rgba(200, 75, 49, 0.45)';
+      blochCtx.lineWidth = 3;
+      blochCtx.stroke();
+    }
+
+    // Вектор фазы спинора (полный круг = 720°)
+    const spinorAngle = (currentDeg * Math.PI) / 360 - Math.PI / 2;
+    const vx = cx + Math.cos(spinorAngle) * (r - 4);
+    const vy = cy + Math.sin(spinorAngle) * (r - 4);
+
+    blochCtx.beginPath();
+    blochCtx.moveTo(cx, cy);
+    blochCtx.lineTo(vx, vy);
+    blochCtx.strokeStyle = '#c84b31';
+    blochCtx.lineWidth = 2.5;
+    blochCtx.stroke();
+
+    blochCtx.beginPath();
+    blochCtx.arc(vx, vy, 5, 0, Math.PI * 2);
+    blochCtx.fillStyle = '#c84b31';
+    blochCtx.fill();
+  }
+
+  /* ---------------------------------------------------------------
+     АНИМАЦИОННЫЙ ЦИКЛ
+  --------------------------------------------------------------- */
+  function animate() {
+    if (isUntangling) {
+      untangleProgress += 0.016;
+      if (untangleProgress >= 1) {
+        untangleProgress = 1;
+        isUntangling = false;
+        statusText.innerHTML = `<strong>Готово!</strong> Ремень распрямился без вращения пряжки — топологический путь в 720° стянулся в точку.`;
+      }
+    }
+
+    drawBelt();
+    drawBloch();
+    requestAnimationFrame(animate);
+  }
+
+  /* ---------------------------------------------------------------
+     СОБЫТИЯ ИНТЕРФЕЙСА
+  --------------------------------------------------------------- */
+  sliderEl.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+
+    selRow = -1;
+    selCol = -1;
+
+    // Подсветка ближайшего узла в таблице
+    angles.forEach((a1, r) => {
+      angles.forEach((a2, c) => {
+        const sum = a1 + a2;
+        if (Math.abs(sum - val) <= 6) {
+          selRow = r;
+          selCol = c;
+        }
+      });
+    });
+
+    setAngle(val, 'Z', true);
+    buildTable();
+  });
+
+  untangleBtn.addEventListener('click', () => {
+    if (Math.abs(currentDeg - 720) <= 5) {
+      untangleProgress = 0;
+      isUntangling = true;
+    }
+  });
+
+  document.getElementById('btnModeAxis').addEventListener('click', (e) => {
+    mode = 'axis';
+    e.currentTarget.classList.add('active');
+    document.getElementById('btnMode3D').classList.remove('active');
+
+    selRow = 0;
+    selCol = 0;
+    trail = [];
+    setAngle(0, 'Z', true);
+    buildTable();
+  });
+
+  document.getElementById('btnMode3D').addEventListener('click', (e) => {
+    mode = '3d';
+    e.currentTarget.classList.add('active');
+    document.getElementById('btnModeAxis').classList.remove('active');
+
+    selRow = 1;
+    selCol = 2; // Rx · Ry по умолчанию
+    const cell = quatMul['Rx,Ry'];
+    trail = [0, cell.deg];
+    setAngle(cell.deg, cell.axis, false, cell.note);
+    buildTable();
+  });
+
+  /* ---------------------------------------------------------------
+     ИНИЦИАЛИЗАЦИЯ
+  --------------------------------------------------------------- */
+  buildTable();
+  setAngle(0, 'Z', true);
+  animate();
+})();
+</script>
+</body>
+</html>
